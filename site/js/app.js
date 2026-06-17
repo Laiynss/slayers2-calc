@@ -930,3 +930,4 @@
   const h0 = (location.hash || '').slice(1); if (h0 && $('#tab-' + h0)) showTab(h0);
   window.PS2App = { S, runOpt, runBest, showTab, renderAll, get lastBest() { return lastBest; } };
 })();
+
