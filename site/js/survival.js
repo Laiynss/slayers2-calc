@@ -258,4 +258,3 @@
     ZERO, addStats, itemStatObj, weaponStatObj, clanStatObj, progStatObj, statTotals, tankParts, optimizeTree, applyTree, bestTankScore, codeOnly };
   window.PS2SurvivalFactory = initSurvival;
 })();
-
