@@ -97,3 +97,4 @@ window.PS2_CONFIG = {
   optimizer: { topN: 10, maxCombos: 5e7 },
   version: { patch: 'V0.195', patchDate: '2026-10-02', dataCompiled: '2026-10-02' },
 };
+
