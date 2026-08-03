@@ -278,4 +278,3 @@
   window.PS2Optimizer = { run, modeInfo, movesReady };
   window.PS2OptimizerFactory = initOptimizer;
 })();
-
