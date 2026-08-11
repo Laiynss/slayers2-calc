@@ -566,3 +566,4 @@
   window.PS2EngineFactory = initEngine;
   Object.assign(window.PS2Engine, { statRound, resolvedStats, combatIntuition, withAutoCI, evaluatePermanent, m1Terms });
 })();
+
