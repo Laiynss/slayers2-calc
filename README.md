@@ -91,4 +91,3 @@ Méthode, commandes et limites : `.cache/import/COMPLEMENTS_20260929.md`.
 - Meilleur build : objectif « Survival / Tank », chaque build est classé avec son meilleur arbre (compétences requises achetées d'abord).
 - Validation du loadout : art non porté par l'arme, style de combat avec une arme, objets ou titres hors jeu confirmé.
 - Les 14 corrections de dégâts de compétences ne s'appliquent pas : `moves.json` ne contient aucune valeur de dégâts (saisies par l'utilisateur).
-
