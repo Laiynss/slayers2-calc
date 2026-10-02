@@ -83,4 +83,3 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
   window.PS2Combobox = { enhance, enhanceAll, norm };
 })();
-
