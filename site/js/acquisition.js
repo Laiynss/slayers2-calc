@@ -118,3 +118,4 @@
   }
   window.PS2Acquisition = { plan, buildPlan, bases, html, section, render, useBuild(b) { loadedBuild = JSON.parse(JSON.stringify(b)); render(); } };
 })();
+
