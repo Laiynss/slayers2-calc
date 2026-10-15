@@ -28,4 +28,3 @@
   }
   window.PS2Loot = { render };
 })();
-
