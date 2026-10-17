@@ -9,82 +9,20 @@
     { id: 'burst', label: 'Burst: 5th hit of the M1 chain', kind: 'opt', mode: 'fin' },
     { id: 'skills', label: 'Skills (Breathing / Evil Art multiplier)', kind: 'opt', mode: 'artf' },
     { id: 'speed', label: 'Speed (movement × attack speed)', kind: 'stat' },
-    { id: 'tank', label: 'Tank (HP, damage reduction, block, regen)', kind: 'stat' },
+    { id: 'tank', label: 'Survival / Tank (EHP, block, regen; skill tree optimized)', kind: 'stat' },
   ];
-  /* stat keys stored as 1 + bonus in the data (factors, regen speeds); the others are flat adds */
-  const ADD_KEYS = new Set(['maxHealth', 'maxStamina', 'damageReduction', 'blockPoints']);
-  const isFactor = (k) => !ADD_KEYS.has(k);
-  const ZERO = () => ({ maxHealth: 0, maxHealthFactor: 0, maxStamina: 0, damageReduction: 0, damageReductionFactor: 0, blockPoints: 0, blockRegen: 0, healthRegen: 0, staminaRegen: 0, movementSpeedFactor: 0, runSpeedFactor: 0, attackSpeed: 0 });
-  function addStats(t, o, mult) {
-    Object.entries(o || {}).forEach(([k, v]) => {
-      if (typeof v !== 'number') return;
-      const key = k === 'attackSpeedFactor' ? 'attackSpeed' : k;
-      if (!(key in t)) return;
-      t[key] += (key === 'attackSpeed' || isFactor(k) ? v - 1 : v) * (mult || 1);
-    });
-  }
-  function itemStatObj(it) { return Object.assign({}, it.otherStats || {}, it.blockPoints ? { blockPoints: it.blockPoints } : {}, it.attackSpeedFactor ? { attackSpeedFactor: it.attackSpeedFactor } : {}); }
-  const GAME_STAT = { maxHealth: 'Max Health', maxHealthFactor: 'Max Health Factor', maxStamina: 'Max Stamina',
-    damageReduction: 'Damage Reduction', damageReductionFactor: 'Damage Reduction Factor', blockPoints: 'Block Points',
-    blockRegen: 'Block Regen', healthRegen: 'Health Regen Speed', staminaRegen: 'Stamina Regen Speed',
-    movementSpeedFactor: 'Movement Speed Factor', runSpeedFactor: 'Run Speed Factor', attackSpeedFactor: 'Attack Speed Factor' };
-  /* ActiveTool scales numeric bonuses by tier and GetStatMultiplier. Factors here = 1 + bonus. */
-  function weaponStatObj(w, tier, refine) {
-    const out = Object.assign({}, w.otherStats || {}, w.blockPoints ? { blockPoints: w.blockPoints } : {}, w.attackSpeedFactor ? { attackSpeedFactor: w.attackSpeedFactor } : {});
-    const st = E.weaponStatsAt(w, tier || 1, refine || 0);
-    const tiers = w.tierScaling && w.tierScaling.multipliers;
-    const tm = tiers && tiers[st.tier] !== undefined ? tiers[st.tier] : 1;
-    const refinements = w.refineScaling && w.refineScaling.multipliers;
-    const rm = refinements && refinements[st.refine] !== undefined ? refinements[st.refine] : 1;
-    const keys = w.refineStats || [];
-    Object.keys(out).forEach((k) => {
-      if (typeof out[k] !== 'number') return;
-      const index = keys.indexOf(GAME_STAT[k]);
-      const r = index === 0 ? rm : index > 0 ? 1 + (rm - 1) * (w.secondaryRefineShare ?? 0.5) : 1;
-      out[k] = isFactor(k) ? 1 + (out[k] - 1) * tm * r : out[k] * tm * r;
-    });
-    return out;
-  }
-  function clanStatObj(c) { return Object.assign({}, c.otherStats || {}, { maxHealth: c.maxHealth || 0, maxStamina: c.maxStamina || 0 }, c.blockPoints ? { blockPoints: c.blockPoints } : {}); }
-  function progStatObj(b) {
-    if (b.faction !== 'demon' || !b.demonProgress) return {};
-    // PlayerProgression.GetEarnedStats sums all earned levels, not only the last.
-    const levels = D.progression.data.demonProgress.levels || {};
-    const out = { maxHealth: 0, maxHealthFactor: 1, healthRegen: 1 };
-    for (let i = 1; i <= Math.min(4, +b.demonProgress); i++) {
-      const lv = levels[String(i)] || {};
-      out.maxHealth += lv.maxHealth || 0;
-      out.maxHealthFactor += (lv.maxHealthFactor || 1) - 1;
-      out.healthRegen += (lv.healthRegen || 1) - 1;
-    }
-    return out;
-  }
-  /* summed non-damage stats of a build (Series items scale every stat by their tier multiplier, as in PlayerStatResolver/Solvers/Accessory) */
-  function statTotals(bIn) {
-    const b = E.normalizeBuild(bIn); const t = ZERO();
-    const w = b.weapon && E.IDX.weapons[b.weapon]; if (w) addStats(t, weaponStatObj(w, b.tier, b.refine));
-    E.equipSlots(b).forEach(({ n, tier }) => { const it = E.IDX.equipment[n]; if (it) addStats(t, itemStatObj(it), it.series ? E.seriesTierMult(tier) : 1); });
-    const c = b.clan && E.IDX.clans[b.clan]; if (c) addStats(t, clanStatObj(c));
-    const eqT = b.titles.filter(Boolean);
-    eqT.forEach((n) => { const x = E.IDX.titles[n]; if (x) addStats(t, x.buffWhileEquipped); });
-    const pass = C.titlePassiveMode === 'none' ? [] : C.titlePassiveMode === 'equippedOnly' ? eqT : [...new Set([...(b.unlockedTitles || []), ...eqT])];
-    pass.forEach((n) => { const x = E.IDX.titles[n]; if (x) addStats(t, x.passiveAlwaysOn); });
-    addStats(t, progStatObj(b));
-    return finish(t, w);
-  }
-  function finish(t, w) {
-    const tm = w ? E.timingOf(w) : null; const asfMult = Math.max(1 + t.attackSpeed, 0.25);
-    t.hitsPerSec = tm ? C.m1ChainHits / (tm.cycleSec / asfMult) : null;
-    t.hp = t.maxHealth * (1 + t.maxHealthFactor);
-    t.ehp = t.hp / (1 - Math.min(t.damageReductionFactor, 0.9));
-    t.speedScore = (1 + t.movementSpeedFactor) * (t.hitsPerSec || 0);
-    return t;
-  }
+  /* Stat totals, tank score and the skill tree live in survival.js (shared with the calculator). */
+  const Sv = window.PS2Survival;
+  const { addStats, itemStatObj, weaponStatObj, statTotals } = Sv;
+  const ZERO = Sv.ZERO;
+  const clanStatObj = (c, faction, clanMoves) => Sv.clanStatObj(c, faction, clanMoves);
   const sumT = (...xs) => { const t = ZERO(); xs.forEach((x) => Object.keys(t).forEach((k) => { t[k] += x[k] || 0; })); return t; };
   const totOf = (o, mult) => { const t = ZERO(); addStats(t, o, mult); return t; };
-  const statScore = (goal, t) => (goal === 'speed' ? t.speedScore : t.ehp + 1e-3 * (t.damageReduction + t.blockPoints + t.blockRegen + t.healthRegen));
-  /* dims used for dominance pruning per goal */
-  const DIMS = { speed: ['movementSpeedFactor', 'attackSpeed'], tank: ['maxHealth', 'maxHealthFactor', 'damageReductionFactor', 'damageReduction', 'blockPoints', 'blockRegen', 'healthRegen'] };
+  const statScore = (goal, t) => (goal === 'speed' ? t.speedScore : t.tankScore);
+  /* dims used for dominance pruning per goal. Tank: every input of the tank score, plus `pts` = skill points left for
+     the stat branches after the required moves (clans and arts with more nodes leave fewer points). */
+  const DIMS = { speed: ['movementSpeedFactor', 'attackSpeed'], tank: ['maxHealth', 'maxHealthFactor', 'damageReductionFactor', 'blockPoints', 'blockRegen', 'healthRegen', 'lowHpDrf', 'combatRegen', 'combatRegenSec', 'pts', 'damageReduction'] };
+  const TANK_T = (v) => { const t = {}; DIMS.tank.forEach((k, i) => { t[k] = v[i]; }); return t; };
   const vecOf = (goal, o, mult) => { const t = ZERO(); addStats(t, o, mult); return DIMS[goal].map((k) => t[k]); };
   const dom = (a, b) => a.every((x, i) => x >= b[i]) && a.some((x, i) => x > b[i]);
   function pareto(list, layers) {
@@ -106,28 +44,37 @@
     const vec = (obj, mult) => vecOf(goal, obj, mult);
     const MAXE = D.rules.maxEquipSlots;
     // weapons
-    let ws = D.weapons.data.filter((w) => !w.unobtainable && !D.rules.optimizerExcludeWeapons.includes(w.name) && E.factionAllowed(w.faction, fac, rules) && E.weaponArtOk(w, fac, o.art || null) && own(w.name));
+    let ws = D.weapons.data.filter((w) => !w.unobtainable && !D.rules.optimizerExcludeWeapons.includes(w.name) && E.factionAllowed(w.faction, fac, rules) && E.weaponArtOk(w, fac, o.art || null) && own(w.name) && (o.includeCodeOnly || !Sv.codeOnly(w)));
     if (o.fixedWeapon) ws = ws.filter((w) => w.name === o.fixedWeapon);
     if (o.weaponType) ws = ws.filter((w) => w.type === o.weaponType);
     if (!ws.length) return { error: 'No weapon matches these constraints.' };
-    let wv = ws.map((w) => ({ w, v: vec(weaponStatObj(w, o.tier, o.refine)), cyc: E.timingOf(w).cycleSec }));
+    // required moves (skill points spent before the stat branches): art and weapon moves depend on the weapon, clan skills on the clan
+    const msel = Object.assign({}, Sv.DEFAULT_MOVES, o.moves || {});
+    const artFor = (w) => o.art || tpl.art && E.weaponArts(w, fac).includes(tpl.art) && tpl.art || E.weaponArts(w, fac)[0] || null;
+    const movesPts = (patch) => Sv.movesCost(E.normalizeBuild(Object.assign({}, tpl, { art: null, clan: null, weapon: null, style: tpl.style }, patch)), msel);
+    const basePts = Sv.budget(tpl.level) - movesPts({});
+    const wPts = (w) => -(movesPts({ weapon: w.name, art: artFor(w) }) - movesPts({}));
+    const cPts = (c) => -(movesPts({ clan: c.name }) - movesPts({}));
+    const clanMoves = (c) => Sv.resolveMoves(E.normalizeBuild(Object.assign({}, tpl, { clan: c.name })), msel).clan;
+    let wv = ws.map((w) => ({ w, v: vec(Object.assign(weaponStatObj(w, o.tier, o.refine), goal === 'tank' ? { pts: wPts(w) } : {})), cyc: E.timingOf(w).cycleSec }));
     wv = pareto(wv.map(W => ({ W, v: goal === 'speed' ? W.v.concat([-W.cyc]) : W.v })), 3).map(x => x.W);
     // clans
-    let clans = D.clans.data.filter((c) => own(c.name)); if (o.fixedClan) {
+    let clans = D.clans.data.filter((c) => own(c.name) && (o.includeCodeOnly || !Sv.codeOnly(c))); if (o.fixedClan) {
       clans = clans.filter((c) => c.name === o.fixedClan);
       if (!clans.length) return { error: 'The fixed clan is not among the allowed choices.' };
     }
-    const cv = pareto(clans.length ? clans.map((c) => ({ c, v: vec(clanStatObj(c)) })) : [{ c: null, v: Z() }], 3);
+    const cv = pareto(clans.length ? clans.map((c) => ({ c, v: vec(Object.assign(clanStatObj(c, fac, clanMoves(c)), goal === 'tank' ? { pts: cPts(c) } : {})) })) : [{ c: null, v: Z() }], 3);
     // titles (3 distinct), passives counted when the config says equipped-only
     const tvec = (x) => { const v = vec(x.buffWhileEquipped); return C.titlePassiveMode === 'equippedOnly' ? add(v, vec(x.passiveAlwaysOn)) : v; };
-    const tl = pareto(D.titles.data.map((x) => ({ x, v: tvec(x) })).filter((x) => x.v.some((y) => y > 0)), 3); let tc = [];
+    const tl = pareto(D.titles.data.filter((x) => o.includeCodeOnly || !Sv.codeOnly(x)).map((x) => ({ x, v: tvec(x) })).filter((x) => x.v.some((y) => y > 0)), 3); let tc = [];
     (function comb(st, pick, v) { if (pick.length === Math.min(3, tl.length)) { tc.push({ names: pick.slice(), v }); return; } for (let i = st; i < tl.length; i++) { pick.push(tl[i].x.name); comb(i + 1, pick, add(v, tl[i].v)); pick.pop(); } })(0, [], Z());
     if (!tc.length) tc.push({ names: [], v: Z() });
     // Completed distinct-title triples have no later title choices. Their
     // frontier can safely be reduced before crossing with weapons/clans.
     tc = pareto(tc, 3);
     // fixed part (progression, unlocked-title passives)
-    const b0 = statTotals(Object.assign(JSON.parse(JSON.stringify(tpl)), { weapon: null, clan: null, equipment: [], titles: [null, null, null] }));
+    const b0 = statTotals(Object.assign(JSON.parse(JSON.stringify(tpl)), { weapon: null, clan: null, equipment: [], titles: [null, null, null] }), { noTree: true });
+    if (goal === 'tank') b0.pts = basePts;
     const base = K.map((k) => b0[k]);
     // weapon x clan x titles, pruned on the goal dims (the score is increasing in each dim; speed adds the weapon cadence)
     let wct = [];
@@ -145,14 +92,15 @@
     // items participating in an exclusion cannot be substituted blindly.
     const exclusions = D.rules.mutualExclusions || [];
     const constrained = new Set(exclusions.flat());
-    const candidates = E.equippable().filter(it => E.factionAllowed(it.faction, fac, rules) && own(it.name))
+    const candidates = E.equippable().filter(it => E.factionAllowed(it.faction, fac, rules) && own(it.name) && (o.includeCodeOnly || !Sv.codeOnly(it)))
       .map(it => ({ it, v: vec(itemStatObj(it), it.series ? E.seriesTierMult(ET) : 1) }))
       .filter(x => x.v.some(y => y > 0));
     const items = candidates.filter(x => constrained.has(x.it.name) || candidates.filter(y =>
       !constrained.has(y.it.name) && E.catOf(y.it) === E.catOf(x.it) && dom(y.v, x.v)).length < MAXE + 3);
     const sc = (v, cyc) => {
       if (goal === 'speed') { const hps = C.m1ChainHits / (cyc / Math.max(1 + v[1], 0.25)); return (1 + v[0]) * hps; }
-      return v[0] * (1 + v[1]) / (1 - Math.min(v[2], 0.9)) + 1e-3 * (v[3] + v[4] + v[5] + v[6]);
+      // exact tank score with the best skill tree for the points this build has left (survival.js)
+      const t = TANK_T(v); return Sv.bestTankScore(t, t.pts);
     };
     // Never prune a partial combination by its stats alone: its remaining
     // choices depend on its last index/used identities. Branch-and-bound keeps
@@ -160,13 +108,15 @@
     const top = []; let evals = 0, nodes = 0, pruned = 0;
     const threshold = () => top.length < 30 ? -Infinity : top[top.length - 1].score;
     const maxV = K.map((_, k) => Math.max(0, ...items.map(x => x.v[k])));
-    wct.sort((a, b) => sc(add(b.v.slice(0, K.length), maxV.map(x => x * MAXE)), b.W.cyc) - sc(add(a.v.slice(0, K.length), maxV.map(x => x * MAXE)), a.W.cyc));
+    const wKey = new Map(wct.map((x) => [x, sc(add(x.v.slice(0, K.length), maxV.map(y => y * MAXE)), x.W.cyc)]));
+    wct.sort((a, b) => wKey.get(b) - wKey.get(a));
     for (const A of wct) {
       const baseV = A.v.slice(0, K.length);
       // The bound is only used in the nonnegative domain, where this score is
       // monotone. Negative custom data is enumerated without this shortcut.
       const monotone = baseV.every(x => x >= 0) && items.every(x => x.v.every(y => y >= 0));
-      const ordered = items.slice().sort((a, b) => sc(add(baseV, b.v), A.W.cyc) - sc(add(baseV, a.v), A.W.cyc));
+      const key = new Map(items.map((x) => [x, sc(add(baseV, x.v), A.W.cyc)])); // one score per item, then sort (same order, fewer calls)
+      const ordered = items.slice().sort((a, b) => key.get(b) - key.get(a));
       const suffix = Array(ordered.length + 1); suffix[ordered.length] = Z();
       for (let i = ordered.length - 1; i >= 0; i--) suffix[i] = suffix[i + 1].map((x, k) => Math.max(x, ordered[i].v[k], 0));
       const pick = [], counts = {};
@@ -191,6 +141,7 @@
     // exact totals for the short list, then final ranking (ties broken by the other defensive stats)
     const res = top.map(({ A, I }) => {
       const b = Object.assign(JSON.parse(JSON.stringify(tpl)), { weapon: A.W.w.name, clan: A.Cn.c ? A.Cn.c.name : null, equipment: I.pick.slice(), equipTier: I.pick.map(() => ET), titles: A.T.names.concat([null, null, null]).slice(0, 3) });
+      if (goal === 'tank') { b.art = artFor(A.W.w); b.treeMoves = o.moves ? msel : null; const tr = Sv.optimizeTree(b, { goal: 'tank', moves: o.moves ? msel : null }); if (!tr.error) Sv.applyTree(b, tr); }
       const ws = E.weaponStatsAt(A.W.w, o.tier, o.refine);
       b.tier = ws.tier; b.refine = ws.refine;
       const ov = (o.weaponOverrides || {})[b.weapon];
@@ -205,12 +156,17 @@
     const arts = o.faction === 'slayer' ? D.breathings.data : D.bdas.data;
     if (o.art) tpl.art = o.art; else if (!tpl.art || !arts.some((a) => a.name === tpl.art)) tpl.art = arts[0] ? arts[0].name : null;
     if (o.faction !== 'demon') tpl.demonProgress = 0; else if (!(o.calc && o.calc.faction === 'demon' && o.calc.demonProgress)) tpl.demonProgress = 4;
+    if (o.faction !== 'slayer') tpl.slayerProgress = 0; else if (!(o.calc && o.calc.faction === 'slayer' && o.calc.slayerProgress)) tpl.slayerProgress = 4;
+    tpl.includeCodeOnly = !!o.includeCodeOnly;
+    tpl.allTitlesCollection = true; // every title unlocked: collection Max Health = code total (499, 519 with the code-only titles)
+    tpl.treeMoves = o.moves ? Object.assign({}, o.moves) : null; // default: the moves the kit needs
+    if (o.goal === 'tank') tpl.level = C.maxLevel;
     if (o.effectScope !== 'current') {
       tpl.toggles = { temp: false, mode: false, mark: false }; tpl.conds = {}; tpl.inputs = { ciStored: 0, recentSkillDamage: 0, stacks: {} };
     }
     if (o.objective === 'm1-permanent' || o.objective === 'dps-permanent') {
       tpl.level = C.maxLevel; tpl.mastery = C.baseM1.maxMastery; tpl.baseOverride = null;
-      tpl.skillNodes = D.skilltree.data.filter(n => n.additionalDamage && E.factionAllowed(n.faction, o.faction, tpl.rules)).map(n => n.name);
+      E.setTree(tpl, Object.assign({}, tpl.tree, { additionalDamage: D.skilltree.data.filter(n => n.additionalDamage && E.factionAllowed(n.faction, o.faction, tpl.rules)).length }));
       if (o.faction === 'demon') tpl.demonProgress = 4;
     }
     if (o.effectScope === 'peak') {
@@ -219,7 +175,7 @@
       // CI Soyama uses a first-window M1-only scenario, never an invented cap.
       // Kamado incoming damage and Repetitive Action stay unknown/zero.
       tpl.level = C.maxLevel; tpl.mastery = C.baseM1.maxMastery; tpl.baseOverride = null;
-      tpl.skillNodes = D.skilltree.data.filter(n => n.additionalDamage && E.factionAllowed(n.faction, o.faction, tpl.rules)).map(n => n.name);
+      E.setTree(tpl, Object.assign({}, tpl.tree, { additionalDamage: D.skilltree.data.filter(n => n.additionalDamage && E.factionAllowed(n.faction, o.faction, tpl.rules)).length }));
       tpl.toggles = { temp: true, mode: true, mark: true };
       tpl.inputs.ciMode = 'auto';
       tpl.conds = { hpBelow30: true, hpBelow60: true, hpAbove90: false, airborne: true, targetBelow30: true, party: true, inZone: true, fists: true };
@@ -227,7 +183,7 @@
     }
     tpl.weapon = null; tpl.equipment = []; tpl.equipTier = []; tpl.titles = [null, null, null]; tpl.clan = null;
     delete tpl.equipmentDuplicatesRemoved;
-    tpl.unlockedTitles = D.titles.data.map((t) => t.name); // title pool = all titles (same as the optimizer 'all' pool)
+    tpl.unlockedTitles = D.titles.data.filter((t) => o.includeCodeOnly || !Sv.codeOnly(t)).map((t) => t.name); // title pool = all titles (same as the optimizer 'all' pool); code-only ones only on request
     return tpl;
   }
   /* o: { faction, goal, tier, refine, fixedWeapon, weaponType, art, ownedOnly, owned, calc, formula, weaponOverrides } */
@@ -250,7 +206,7 @@
       arts.forEach((art) => {
         const t = Object.assign(JSON.parse(JSON.stringify(tpl)), { art });
         const r = O.run({ tier: o.tier, refine: o.refine, faction: o.faction, mode: goal.mode, topN: 6, template: t, includeTemp: o.effectScope === 'current' || o.effectScope === 'peak', allowDuplicates: false, ownedOnly: !!o.ownedOnly, owned: o.owned || new Set(),
-          excludeLow: false, clanMode: 'best', weaponMode: o.fixedWeapon ? 'fixed' : 'best', fixedWeapon: o.fixedWeapon || '', weaponType: o.weaponType || null, titlePool: 'all', weaponOverrides: o.weaponOverrides || {}, formula: o.formula, scoreMetric, bleedHp: goal.mode === 'dps' ? (o.bleedHp || 0) : 0, artFilter: goal.mode === 'artf' ? art : (o.art || null) });
+          excludeLow: false, includeCodeOnly: !!o.includeCodeOnly, clanMode: 'best', weaponMode: o.fixedWeapon ? 'fixed' : 'best', fixedWeapon: o.fixedWeapon || '', weaponType: o.weaponType || null, titlePool: 'all', weaponOverrides: o.weaponOverrides || {}, formula: o.formula, scoreMetric, bleedHp: goal.mode === 'dps' ? (o.bleedHp || 0) : 0, artFilter: goal.mode === 'artf' ? art : (o.art || null) });
         if (r.error) { best = best || r; return; }
         if (!best || best.error || (r.results[0] && r.results[0].score > best.results[0].score)) best = r;
       });
@@ -267,7 +223,12 @@
       const b = E.normalizeBuild(x.b);
       // the build's art must be one its weapon carries (no art chosen: the first one the weapon allows)
       if (!o.art && b.weapon) { const ok = E.weaponArts(E.IDX.weapons[b.weapon], b.faction); if (ok.length && !ok.includes(b.art)) b.art = ok[0]; }
-      b.unlockedTitles = b.unlockedTitles && b.unlockedTitles.length ? b.unlockedTitles : D.titles.data.map((t) => t.name);
+      b.unlockedTitles = b.unlockedTitles && b.unlockedTitles.length ? b.unlockedTitles : D.titles.data.filter((t) => o.includeCodeOnly || !Sv.codeOnly(t)).map((t) => t.name);
+      // the skill tree that goes with the build: optimized for survival (tank goal) or damage (every other goal)
+      if (goal.id !== 'tank' || !b.tree || !Object.values(E.treeOf(b)).some(Boolean)) {
+        const tr = Sv.optimizeTree(b, { goal: goal.id === 'tank' ? 'tank' : 'damage' });
+        if (!tr.error) Sv.applyTree(b, tr);
+      }
       const key = [b.weapon, b.clan, b.art, [...b.equipment].sort().join(','), [...b.titles].sort().join(',')].join('|'); if (seen.has(key)) continue; seen.add(key);
       const ev = E.evaluate(b, { formula: o.formula }); const st = statTotals(b);
       res.push({ score: x.score, build: b, ev, st });
@@ -275,7 +236,7 @@
     }
     return { goal, results: res, stats: out.stats, objective: o.objective || null, effectScope: o.effectScope || 'permanent',
       scoreKind: scoreMetric || 'total-m1', absoluteMaximumKnown: false, baseInputsComplete: !unresolvedBases.length, unresolvedBases,
-      assumptions: o.objective === 'dps-permanent' ? ['Ranked on permanent M1 DPS: average hit of the 5-hit chain × hits per second (game cadence, Combat_presets)' + (o.bleedHp ? `, over a whole kill of a ${o.bleedHp.toLocaleString('en-US')} HP target: Nightfall bleed added, Nightfall Hunt (+15 % on the last 30 % of HP) when its set is worn.` : '.'), 'Max mastery (400), all AD nodes and all titles unlocked; max Demon Progress when it applies.', 'No mode, mark, Combat Intuition or other conditional effect included.'] : o.objective === 'm1-permanent' ? [scoreMetric ? 'Base unknown: ranked on the permanent AD × permanent ADF contribution only, not on total M1.' : 'Ranked on permanent normal M1 per hit: (base + permanent AD) × permanent ADF.', 'Max mastery (400), all AD nodes and all titles unlocked; max Demon Progress when it applies.', 'No mode, mark, Combat Intuition, storage, HP state or other conditional effect included.', 'Tier/refine and available items follow the chosen constraints; up to five distinct items.', 'DPS and 5th hit are shown for information only; they do not decide the ranking.'] : o.effectScope === 'peak' ? ['Max mastery and all AD nodes.', 'Conditional peak: HP below 30 %, target below 30 %, aerial attack when it applies, clan buffs/mode/mark active.', 'All titles unlocked. Tier/refine = chosen values; up to five distinct items.', 'Soyama CI estimated: M1 DPS without CI over 12 s, surviving target without reduction, conditions kept. Kamado CI and Repetitive Action not estimated: damage taken or caps unknown.', 'Support from other clans, target resistances and unmodelled passives excluded.'] : [] };
+      assumptions: goal.id === 'tank' ? ['Ranked on the survival score: EHP + regen during Kamado Regen Adrenal + damage absorbed by block (model on code values).', ...Sv.ASSUMPTIONS, `Level ${C.maxLevel} (${Sv.budget(C.maxLevel)} skill points = 3 × (level − 1)); required moves bought first (3n points per node, in order), then the exact best stat allocation.`, 'Max progression, Series items at the chosen tier, every title unlocked (collection Max Health from the code: ' + (D.titles.codeCollection.maxHealthAllTitles - (o.includeCodeOnly ? 0 : D.titles.codeCollection.maxHealthCodeOnly)) + ' HP).', o.includeCodeOnly ? 'Code-only items and titles (in the code, not confirmed in game) allowed.' : 'Code-only items and titles (Black Dragon Armour, Sky Warden, Living Legend) excluded.'] : o.objective === 'dps-permanent' ? ['Ranked on permanent M1 DPS: average hit of the 5-hit chain × hits per second (game cadence, Combat_presets)' + (o.bleedHp ? `, over a whole kill of a ${o.bleedHp.toLocaleString('en-US')} HP target: Nightfall bleed added, Nightfall Hunt (+15 % on the last 30 % of HP) when its set is worn.` : '.'), 'Max mastery (400), all AD nodes and all titles unlocked; max Demon Progress when it applies.', 'No mode, mark, Combat Intuition or other conditional effect included.'] : o.objective === 'm1-permanent' ? [scoreMetric ? 'Base unknown: ranked on the permanent AD × permanent ADF contribution only, not on total M1.' : 'Ranked on permanent normal M1 per hit: (base + permanent AD) × permanent ADF.', 'Max mastery (400), all AD nodes and all titles unlocked; max Demon Progress when it applies.', 'No mode, mark, Combat Intuition, storage, HP state or other conditional effect included.', 'Tier/refine and available items follow the chosen constraints; up to five distinct items.', 'DPS and 5th hit are shown for information only; they do not decide the ranking.'] : o.effectScope === 'peak' ? ['Max mastery and all AD nodes.', 'Conditional peak: HP below 30 %, target below 30 %, aerial attack when it applies, clan buffs/mode/mark active.', 'All titles unlocked. Tier/refine = chosen values; up to five distinct items.', 'Soyama CI estimated: M1 DPS without CI over 12 s, surviving target without reduction, conditions kept. Kamado CI and Repetitive Action not estimated: damage taken or caps unknown.', 'Support from other clans, target resistances and unmodelled passives excluded.'] : [] };
   }
   /* cumulative refine cost 0 -> R (successful attempts only), from CAM/Global/Refinement */
   function refineCost(R) {
@@ -284,6 +245,6 @@
     steps.filter((s) => s.from < R).forEach((s) => { if (s.ore === 'Refinement Ore') c.ore += s.count; else c.mythic += s.count; c.wen += s.wen; });
     return c;
   }
-  window.PS2Best = { GOALS, run, statTotals, refineCost };
+  window.PS2Best = { GOALS, run, statTotals, refineCost, runStat };
   window.PS2BestFactory = initBestBuild;
 })();

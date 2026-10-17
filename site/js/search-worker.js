@@ -15,7 +15,7 @@
     if (cache.has(key)) return Promise.resolve({ ...structuredClone(cache.get(key)), cacheHit: true });
     if (typeof Worker !== 'function') return Promise.resolve({ error: 'Background calculation is not available in this browser. Try Chrome or Edge.' });
     const code = 'self.window=self;\n' +
-      [window.PS2EngineFactory, window.PS2OptimizerFactory, window.PS2BestFactory]
+      [window.PS2EngineFactory, window.PS2OptimizerFactory, window.PS2SurvivalFactory, window.PS2BestFactory]
         .map(fn => '(' + fn.toString() + ')();').join('\n');
     // Initialize data before instantiating the engine factories.
     const boot = `self.onmessage=function(e){try{self.PS2_DATA=e.data.data;self.PS2_CONFIG=e.data.config;

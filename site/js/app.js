@@ -1,7 +1,7 @@
 /* PS2 CALC: UI (vanilla JS). English UI. */
 (function () {
   'use strict';
-  const E = window.PS2Engine, O = window.PS2Optimizer, D = E.D, C = E.C;
+  const E = window.PS2Engine, O = window.PS2Optimizer, D = E.D, C = E.C, Sv = window.PS2Survival;
   const $ = (s, r) => (r || document).querySelector(s);
   const $$ = (s, r) => [...(r || document).querySelectorAll(s)];
   const replaceHTML = (el, html) => {
@@ -106,6 +106,40 @@
     if (t === 'best') { renderBestForm(); if (!lastBest) runBest(); }
   }
 
+  /* ---------------- skill tree editor (costs and gains from the game code) ---------------- */
+  const treeVal = (br, n) => { const v = Sv.branchValue(br.key, n); return br.isRatio ? fmt(1 + v, 2) + '×' : '+' + fmt(v, 2); };
+  const TANK_TIP = Sv.ASSUMPTIONS.join('\n');
+  function treeHTML(b) {
+    const T = Sv.treeSummary(b), st = Sv.statTotals(b);
+    const rows = Sv.branches.map((br) => {
+      const n = T.tree[br.key], N = Sv.nodesOf(br.key);
+      const next = n < N ? (() => { const tt = Object.assign({}, b, { tree: Object.assign({}, T.tree, { [br.key]: n + 1 }) }); const s2 = Sv.statTotals(tt); const c = Sv.nodeCost(Sv.ruleOf(br.key), n + 1); return `next: ${c} pts → ${treeVal(br, n + 1)}${s2.tankScore - st.tankScore > 0.005 ? `, +${fmt(s2.tankScore - st.tankScore, 1)} survival (${fmt((s2.tankScore - st.tankScore) / c, 2)}/pt)` : ''}`; })() : 'max';
+      return `<tr><td>${esc(Sv.TREE_LABEL[br.key])}</td><td><select data-f="tree" data-k="${br.key}" aria-label="${esc(Sv.TREE_LABEL[br.key])} nodes">${[...Array(N + 1).keys()].map((i) => opt(i, i ? `${i}/${N} — ${treeVal(br, i)}` : `0/${N}`, n === i)).join('')}</select></td><td class="num">${Sv.branchCost(br.key, n)}</td><td class="small muted">${next}</td></tr>`;
+    }).join('');
+    const mrows = T.groups.map((g) => `<tr><td>${esc(g.label)}</td><td><select data-f="tmove" data-g="${g.id}" aria-label="${esc(g.label)} nodes">${[...Array(g.nodes.length + 1).keys()].map((i) => opt(i, i ? `${i}/${g.nodes.length} — up to ${g.nodes[i - 1]}` : `0/${g.nodes.length}`, T.moves[g.id] === i)).join('')}</select></td><td class="num">${Sv.movesCostN(T.moves[g.id])}</td><td class="small muted">${g.nodes.length ? g.nodes.map((n, i) => (i < T.moves[g.id] ? `<b>${esc(n)}</b>` : esc(n))).join(' → ') : '—'}</td></tr>`).join('');
+    return `<div class="small ${T.left < 0 ? 'warn' : 'muted'}" data-tree-points>Skill points: <b>${T.spent}</b> spent of <b>${T.budget}</b> (level ${b.level}: 3 × (level − 1)) · moves ${T.movesCost} · stats ${T.statCost} · ${T.left < 0 ? `<b>${-T.left} over budget</b>` : `${T.left} left`}</div>
+      <details class="secondary-tools" open><summary>Skill tree — stat branches (node costs from the game code)</summary>
+      <table class="tree-table"><thead><tr><th>Branch</th><th>Nodes</th><th class="num">Points</th><th>Next node</th></tr></thead><tbody>${rows}</tbody></table>
+      <p class="small muted">Branches unlock in order (node n needs node n − 1). Max Health / Stamina nodes add flat values; regen branches show the in-game multiplier.</p></details>
+      <details class="secondary-tools"><summary>Moves bought with skill points (node n costs 3n, in order)</summary>
+      <table class="tree-table"><thead><tr><th>Moves</th><th>Nodes</th><th class="num">Points</th><th>Order</th></tr></thead><tbody>${mrows}</tbody></table>
+      <p class="small muted">Default = what the kit needs: every art move, every clan skill, Double Jump. Weapon and fighting-style moves are optional. Mastery also gates art and weapon nodes (not spent); some last moves need a boss kill.</p></details>
+      <div class="row"><button class="btn" type="button" data-f="treeOpt" data-goal="tank" title="${esc(TANK_TIP)}">Optimize tree: Survival / Tank</button><button class="btn" type="button" data-f="treeOpt" data-goal="damage" title="Max Additional Damage nodes (the permanent M1 (base + AD) × ADF grows with AD), then the survival score.">Optimize tree: Damage</button><button class="btn" type="button" data-f="treeReset">Clear tree</button><span class="small muted" title="${esc(TANK_TIP)}">ⓘ assumptions</span></div>`;
+  }
+  function survivalHTML(build) {
+    const st = Sv.statTotals(build);
+    const kam = st.lowHpDrf > 0;
+    const tiles = [
+      ['Max HP', fmt(st.hp, 0), `(75 + ${fmt(st.maxHealth, 1)}) × ${fmt(1 + st.maxHealthFactor, 3)}`],
+      ['Damage reduction', fmt(st.damageReductionFactor * 100, 2) + ' %', kam ? `+${fmt(st.lowHpDrf * 100, 0)} % below 25 % HP` : 'Damage Reduction Factor, additive'],
+      ['Effective HP', fmt(st.ehp, 0), kam ? `${fmt(st.ehpPlain, 0)} without the last-quarter bonus` : 'HP ÷ (1 − reduction)'],
+      ['Block', fmt(st.block, 0) + ' pts', `refill 1 pt / ${fmt(1 / st.blockRate, 2)} s`],
+      ['Regen in combat', st.regenScore ? fmt(st.regenScore, 0) + ' HP' : '—', st.regenScore ? `${fmt(st.combatRegenSec, 0)} s of Regen Adrenal per 60 s` : 'Normal regen stops in combat'],
+      ['Survival score', fmt(st.tankScore, 0), 'EHP + combat regen + block (model)'],
+    ];
+    return `<section class="build-secondary" data-survival><h3>Survival of this build <span class="small muted" title="${esc(TANK_TIP)}">ⓘ</span></h3><p class="small muted">Code values: base HP 75, progression, skill tree, titles, held weapon only. ${build.weapon ? `Block counts ${esc(build.weapon)} held.` : 'No weapon held.'}</p><div class="cards cards-sm">${tiles.map(([k, v, n]) => `<div class="card"><div class="k">${esc(k)}</div><div class="v">${esc(v)}</div><div class="small muted">${esc(n)}</div></div>`).join('')}</div></section>`;
+  }
+
   /* ---------------- build editor ---------------- */
   const opt = (v, label, sel, dis) => `<option value="${esc(v)}"${sel ? ' selected' : ''}${dis ? ' disabled' : ''}>${esc(label)}</option>`;
   function editorHTML(b, id) {
@@ -119,7 +153,7 @@
     const itemOpt = (it, cur, i) => {
       const ok = E.factionAllowed(it.faction, b.faction, b.rules); const why = cur === it.name ? null : pickBlock(b, picks, i, it.name);
       const st = [it.additionalDamage ? '+' + it.additionalDamage + ' AD' : '', it.additionalDamageFactor && it.additionalDamageFactor !== 1 ? it.additionalDamageFactor + 'x' : ''].filter(Boolean).join(', ');
-      return withChip(opt(it.name, `${it.name}${st ? ' (' + st + ')' : ''}${ok ? '' : ' [faction]'}${why ? ' : ' + why : ''}`, cur === it.name, !ok || !!why), chipShort(it), E.catOf(it));
+      return withChip(opt(it.name, `${it.name}${st ? ' (' + st + ')' : ''}${it.codeOnly ? ' [in code, not confirmed in game]' : ''}${ok ? '' : ' [faction]'}${why ? ' : ' + why : ''}`, cur === it.name, !ok || !!why), chipShort(it), E.catOf(it));
     };
     const slotRows = picks.map((cur, i) => {
       const items = E.equippable();
@@ -130,7 +164,8 @@
       const curIt = cur && E.IDX.equipment[cur];
       return `<div class="slot-row${curIt ? ' filled' : ''}${curIt && curIt.series ? ' has-tier' : ''}"><span class="slot-lbl"><b>Item ${i + 1}</b>${curIt ? tchip(curIt) : '<span class="tchip t-empty">free</span>'}</span><select data-f="eqp" data-i="${i}">${opt('', '— empty —', !cur)}${groups}</select>${curIt && curIt.series ? `<select data-f="eqtier" data-i="${i}" class="eq-tier">${[1, 2, 3].map((t) => opt(t, 'T' + t + ' (×' + String(E.seriesTierMult(t)) + ')', +((b.equipTier || [])[i] || 1) === t)).join('')}</select>` : ''}</div>`;
     }).join('');
-    const titleOpts = (sel) => opt('', '— none —', !sel) + D.titles.data.map((t) => opt(t.name, t.name + (Object.keys(t.buffWhileEquipped || {}).length ? ' : ' + fmtStats(t.buffWhileEquipped) : ''), sel === t.name)).join('');
+    const titleOpts = (sel) => opt('', '— none —', !sel) + D.titles.data.map((t) => opt(t.name, t.name + (Object.keys(t.buffWhileEquipped || {}).length ? ' : ' + fmtStats(t.buffWhileEquipped) : '') + (t.codeOnly ? ' [in code, not confirmed in game]' : ''), sel === t.name)).join('');
+    const cc = D.titles.codeCollection;
     const passTitles = D.titles.data.filter((t) => t.passiveAlwaysOn && t.passiveAlwaysOn.additionalDamage);
     const effs = E.activeEffects(b);
     const hearing = effs.find((x) => x.e.skillName === 'Enhanced Hearing');
@@ -177,11 +212,13 @@
     <fieldset><legend>Titles (max ${D.rules.maxTitles})</legend>
       ${b.titles.map((t, i) => `<div class="row"><select data-f="title" data-i="${i}" style="width:100%">${titleOpts(t)}</select></div>`).join('')}
       <details class="secondary-tools"><summary>Unlocked titles — collection bonus</summary>
-      <div class="row small">${passTitles.map((t) => `<label style="min-width:auto"><input type="checkbox" data-f="unlocked" value="${esc(t.name)}" ${b.unlockedTitles.includes(t.name) ? 'checked' : ''}> ${esc(t.name)} (+${t.passiveAlwaysOn.additionalDamage})</label>`).join(' ')}</div></details>
+      <div class="row small">${passTitles.map((t) => `<label style="min-width:auto"><input type="checkbox" data-f="unlocked" value="${esc(t.name)}" ${b.unlockedTitles.includes(t.name) ? 'checked' : ''}> ${esc(t.name)} (+${t.passiveAlwaysOn.additionalDamage})</label>`).join(' ')}</div>
+      <div class="row small"><label style="min-width:auto" title="${esc(cc.source)}"><input type="checkbox" data-f="allTitles" ${b.allTitlesCollection ? 'checked' : ''}> Every title unlocked: collection Max Health from the game code (+${cc.maxHealthAllTitles - (b.includeCodeOnly ? 0 : cc.maxHealthCodeOnly)} HP)</label>
+        <label style="min-width:auto" title="Sky Warden, Living Legend and Black Dragon Armour are in the game code but not confirmed in game."><input type="checkbox" data-f="codeOnly" ${b.includeCodeOnly ? 'checked' : ''}> Count code-only titles (+${cc.maxHealthCodeOnly} HP)</label></div></details>
     </fieldset>
     <fieldset><legend>Progression & Skill tree</legend>
-      <div class="row small">${D.skilltree.data.filter((n) => n.additionalDamage).map((n) => `<label style="min-width:auto"><input type="checkbox" data-f="node" value="${esc(n.name)}" ${b.skillNodes.includes(n.name) ? 'checked' : ''}> ${esc(n.name.replace('Additional Damage node ', 'AD node '))} (+${fmt(n.additionalDamage, 1)})</label>`).join(' ')} <button class="btn" type="button" data-f="nodesAll">All</button> <button class="btn" type="button" data-f="nodesNone">None</button></div>
-      ${b.faction === 'demon' ? `<div class="row"><label>Demon Progress</label><select data-f="demonProgress">${[0, 1, 2, 3, 4].map((l) => opt(l, l === 4 ? 'Lv. 4 (Max): +2 AD, +0.04 Evil Art DF' : l === 0 ? 'Lv. 0' : 'Lv. ' + l + ': no damage', +b.demonProgress === l)).join('')}</select></div>` : `<div class="small muted">Slayer Progress: no damage (HP, stamina, Breathing Boost)</div>`}
+      ${b.faction === 'demon' ? `<div class="row"><label>Demon Progress</label><select data-f="demonProgress">${[0, 1, 2, 3, 4].map((l) => opt(l, l === 4 ? 'Lv. 4 (Max): +2 AD, +0.04 Evil Art DF (+225 HP, +20 % max HP in total)' : l === 0 ? 'Lv. 0' : 'Lv. ' + l + ': no damage', +b.demonProgress === l)).join('')}</select></div>` : `<div class="row"><label>Slayer Progress</label><select data-f="slayerProgress">${[0, 1, 2, 3, 4].map((l) => opt(l, l === 4 ? 'Lv. 4 (Max): +225 HP, +20 % max HP, +40 stamina in total; no damage' : l === 0 ? 'Lv. 0' : 'Lv. ' + l + ': no damage', +b.slayerProgress === l)).join('')}</select></div>`}
+      ${treeHTML(b)}
     </fieldset>
     <details class="secondary-tools"><summary>Art and fighting style</summary><fieldset><legend>Art & style</legend>
       <div class="row"><label>${b.faction === 'slayer' ? 'Breathing' : 'Blood Demon Art'}</label><select data-f="art">${opt('', '— none —', !b.art)}${arts.map((a) => opt(a.name, a.name, b.art === a.name)).join('')}</select></div>
@@ -240,7 +277,11 @@
         case 'rule': { b.rules = Object.assign({}, b.rules, { [t.dataset.rule]: t.checked }); setPicks(b, picksOf(b).map((n) => { const it = n && E.IDX.equipment[n]; return it && E.factionAllowed(it.faction, b.faction, b.rules) ? n : null; })); break; }
         case 'title': { const i = +t.dataset.i; if (v && b.titles.includes(v) && b.titles[i] !== v) { alert('This title is already equipped.'); t.value = b.titles[i] || ''; return; } b.titles[i] = v || null; break; }
         case 'unlocked': b.unlockedTitles = $$('input[data-f=unlocked]', el).filter((x) => x.checked).map((x) => x.value); break;
-        case 'node': b.skillNodes = $$('input[data-f=node]', el).filter((x) => x.checked).map((x) => x.value); break;
+        case 'tree': E.setTree(b, Object.assign(E.treeOf(b), { [t.dataset.k]: +v || 0 })); break;
+        case 'tmove': b.treeMoves = Object.assign(Sv.resolveMoves(b), { [t.dataset.g]: +v || 0 }); break;
+        case 'slayerProgress': b.slayerProgress = +v; break;
+        case 'allTitles': b.allTitlesCollection = t.checked; break;
+        case 'codeOnly': b.includeCodeOnly = t.checked; break;
         case 'demonProgress': b.demonProgress = +v; break;
         case 'art': b.art = v || null; break; case 'style': b.style = v || null; break;
         case 'tog': b.toggles[t.dataset.t] = t.checked; break; case 'cond': b.conds[t.dataset.c] = t.checked; break;
@@ -268,7 +309,12 @@
     };
     el.onclick = (ev) => {
       const f = ev.target.dataset && ev.target.dataset.f;
-      if (f === 'nodesAll' || f === 'nodesNone') { b.skillNodes = f === 'nodesAll' ? allAD() : []; onChange(true); }
+      if (f === 'treeOpt') {
+        const r = Sv.optimizeTree(b, { goal: ev.target.dataset.goal });
+        if (r.error) { alert(r.error); return; }
+        Sv.applyTree(b, r); onChange(true);
+      }
+      if (f === 'treeReset') { E.setTree(b, {}); b.treeMoves = null; onChange(true); }
     };
   }
 
@@ -370,6 +416,7 @@
     h += hero(prefix + 'dps', 'Permanent M1 DPS', dpsVal, 'damage/s', `${fmt(res.hitsPerSec, 3)} hits/s · does not decide the ranking`, 'dps', dpsVal === null ? 'Damage unknown' : null, '力');
     h += `</div>`;
     h += bleedHTML(res.build, res.dps);
+    h += survivalHTML(res.build);
     h += `<details class="secondary-tools"><summary>Calculation details and other stats</summary>` + splitHTML(res);
     if (res.hitStages) h += hitStagesHTML(res);
     h += `<div class="small">Build stats: AD ${fmt(rs.additionalDamage, 3)} · ADF ${fmt(rs.additionalDamageFactor, 3)}× · Attack speed ${fmt(rs.attackSpeedFactor, 3)}×.</div>`;
@@ -393,7 +440,7 @@
     return `<div class="hit-stages"><p class="small">M1 = (base + AD) × ADF; 5th hit = (2 × base + AD) × ADF; base = 3 + 0.027 × weapon mastery. Effects on combat damage are applied separately, not added to ADF.</p><div class="formula">M1 before combat effects: ${fmt(s.normalBeforeCombatEffects, 4)}\n5th before combat effects: ${fmt(s.finisherBeforeCombatEffects, 4)}\nCombat effects: ×${fmt(s.combatMultiplier, 4)}\nM1 shown: ${fmt(s.normalFinal, 4)} · 5th shown: ${fmt(s.finisherFinal, 4)}</div>${s.temporaryFlat ? `<p class="small muted">Separate temporary flat bonus: ${fmt(s.temporaryFlat, 4)}.</p>` : ''}</div>`;
   }
   function buildStatsHTML(build) {
-    const st = BB.statTotals(build);
+    const st = Sv.statTotals(build);
     const tiles = [
       ['Bonus HP', '+' + fmt(st.maxHealth, 1), `Max HP bonus: ${fmt(st.maxHealthFactor * 100, 2)} %`],
       ['Bonus stamina', '+' + fmt(st.maxStamina, 1), `Regen: +${fmt(st.staminaRegen * 100, 2)} %`],
@@ -719,23 +766,24 @@
     const key = JSON.stringify([o, calc.level, calc.skillNodes, calc.rules, calc.toggles, calc.conds, calc.inputs, calc.target, S.owned]);
     if (key === bestFormKey && el.firstChild) return;
     bestFormKey = key;
-    const byDps = o.rank === 'dps';
-    replaceHTML(el, `<h2>Best permanent ${byDps ? 'M1 DPS' : 'M1'} build</h2>
-      <p class="small muted">${byDps ? `Ranked by permanent M1 DPS over a whole kill of a ${S.targetHp.toLocaleString('en-US')} HP target: average hit of the 5-hit chain × hits per second (the game's cadence), plus the Nightfall bleed, plus Nightfall Hunt (+15 % on the last 30 % of HP) when the T3 top and bottom are worn. At max mastery; no mode, mark or Combat Intuition.` : 'Ranked by permanent damage of the normal M1, at max mastery. No mode, mark, Combat Intuition or conditional state. The 5th hit and DPS do not decide the build.'}</p>
+    const byDps = o.rank === 'dps', byTank = o.rank === 'tank';
+    replaceHTML(el, `<h2>${byTank ? 'Best survival / tank build' : `Best permanent ${byDps ? 'M1 DPS' : 'M1'} build`}</h2>
+      <p class="small muted">${byTank ? `Ranked by the survival score: EHP + regen during Kamado Regen Adrenal + damage absorbed by block, with the skill tree optimized for each build (level ${C.maxLevel}: ${Sv.budget(C.maxLevel)} points, required moves first). <span title="${esc(TANK_TIP)}">ⓘ assumptions</span>` : byDps ? `Ranked by permanent M1 DPS over a whole kill of a ${S.targetHp.toLocaleString('en-US')} HP target: average hit of the 5-hit chain × hits per second (the game's cadence), plus the Nightfall bleed, plus Nightfall Hunt (+15 % on the last 30 % of HP) when the T3 top and bottom are worn. At max mastery; no mode, mark or Combat Intuition.` : 'Ranked by permanent damage of the normal M1, at max mastery. No mode, mark, Combat Intuition or conditional state. The 5th hit and DPS do not decide the build.'}</p>
       <div class="row"><label>Faction</label><select id="bb-fac">${opt('slayer', 'Slayer', o.faction === 'slayer')}${opt('demon', 'Demon', o.faction === 'demon')}<option disabled>Hybrid (WIP)</option></select></div>
       <div class="row"><label>${o.faction === 'slayer' ? 'Breathing' : 'Blood Demon Art'}</label><select id="bb-art">${opt('', 'Any (the weapon must carry at least one)', !o.art)}${arts.map((a) => opt(a.name, a.name, o.art === a.name)).join('')}</select><span class="small muted">Only weapons that can use it are searched.</span></div>
-      <div class="row"><label>Rank by</label><select id="bb-rank">${opt('m1', 'Damage per hit (M1)', !byDps)}${opt('dps', 'M1 DPS over a whole kill (bleed, Nightfall Hunt)', byDps)}</select></div>
+      <div class="row"><label>Rank by</label><select id="bb-rank">${opt('m1', 'Damage per hit (M1)', !byDps && !byTank)}${opt('dps', 'M1 DPS over a whole kill (bleed, Nightfall Hunt)', byDps)}${opt('tank', 'Survival / Tank (EHP, block, regen; skill tree optimized)', byTank)}</select></div>
       <details id="best-settings" class="secondary-tools"><summary>Customize the search</summary><div class="grid2" style="margin-top:8px">
         <div class="row"><label>Tier / refine</label><select id="bb-tier" aria-label="Tier">${[1, 2, 3].map((t) => opt(t, 'T' + t, +o.tier === t)).join('')}</select><select id="bb-refine" aria-label="Refine">${[...Array(11).keys()].map((r) => opt(r, 'R' + r, +o.refine === r)).join('')}</select></div>
         <div class="row"><label>Weapon</label><select id="bb-weapon">${opt('', 'Any (best)', !o.weapon)}<optgroup label="Weapon type">${types.map((t) => opt('type:' + t, WTYPE_FR[t] || t, o.weapon === 'type:' + t)).join('')}</optgroup><optgroup label="Fixed weapon">${ws.map((w) => opt('w:' + w.name, w.name, o.weapon === 'w:' + w.name)).join('')}</optgroup></select></div>
       </div>
       <div class="row small">
         <label style="min-width:auto"><input type="checkbox" id="bb-owned" ${o.ownedOnly ? 'checked' : ''}> Only my available items</label>
+        <label style="min-width:auto" title="Black Dragon Armour, Sky Warden and Living Legend are in the game code but not confirmed in game."><input type="checkbox" id="bb-codeonly" ${o.includeCodeOnly ? 'checked' : ''}> Allow code-only items and titles (not confirmed in game)</label>
       </div>
       ${ownedPickerHTML('best')}
       <div class="row"><button class="btn" id="bb-run">Calculate with my constraints</button></div></details>
-      <div class="row"><button class="primary" id="bb-max-m1">Optimize permanent ${byDps ? 'M1 DPS' : 'M1'} — T3 / R10</button><button class="btn" id="bb-cancel">Cancel</button><span id="bb-status" class="muted small"></span></div>`);
-    const sync = () => { const f = $('#bb-fac').value; Object.assign(o, { faction: f, goal: 'm1', effectScope: 'permanent', tier: +$('#bb-tier').value, refine: +$('#bb-refine').value, weapon: f === o.faction ? $('#bb-weapon').value : '', art: f === o.faction ? $('#bb-art').value : '', rank: $('#bb-rank').value, ownedOnly: $('#bb-owned').checked, allowDuplicates: false }); save(); };
+      <div class="row"><button class="primary" id="bb-max-m1">${byTank ? 'Optimize survival' : `Optimize permanent ${byDps ? 'M1 DPS' : 'M1'}`} — T3 / R10</button><button class="btn" id="bb-cancel">Cancel</button><span id="bb-status" class="muted small"></span></div>`);
+    const sync = () => { const f = $('#bb-fac').value; Object.assign(o, { faction: f, goal: 'm1', effectScope: 'permanent', tier: +$('#bb-tier').value, refine: +$('#bb-refine').value, weapon: f === o.faction ? $('#bb-weapon').value : '', art: f === o.faction ? $('#bb-art').value : '', rank: $('#bb-rank').value, ownedOnly: $('#bb-owned').checked, includeCodeOnly: $('#bb-codeonly').checked, allowDuplicates: false }); save(); };
     $$('select,input', el).forEach((x) => (x.onchange = () => {
       const oldFaction = o.faction; sync();
       if (oldFaction !== o.faction) renderBestForm();
@@ -768,7 +816,7 @@
   async function runBest() {
     clearTimeout(bestTimer);
     const o = { ...S.best, goal: 'm1', effectScope: 'permanent' }, request = ++bestRequest; const st = $('#bb-status'); if (st) st.textContent = 'Calculating in the background…';
-      const result = await window.PS2Search.run('best', { objective: o.rank === 'dps' ? 'dps-permanent' : 'm1-permanent', faction: o.faction, goal: o.rank === 'dps' ? 'dps' : 'm1', bleedHp: o.rank === 'dps' ? S.targetHp : 0, tier: o.tier, refine: o.refine, fixedWeapon: o.weapon.startsWith('w:') ? o.weapon.slice(2) : '', weaponType: o.weapon.startsWith('type:') ? o.weapon.slice(5) : '',
+      const result = await window.PS2Search.run('best', { objective: o.rank === 'tank' ? null : o.rank === 'dps' ? 'dps-permanent' : 'm1-permanent', faction: o.faction, goal: o.rank === 'tank' ? 'tank' : o.rank === 'dps' ? 'dps' : 'm1', bleedHp: o.rank === 'dps' ? S.targetHp : 0, includeCodeOnly: !!o.includeCodeOnly, tier: o.tier, refine: o.refine, fixedWeapon: o.weapon.startsWith('w:') ? o.weapon.slice(2) : '', weaponType: o.weapon.startsWith('type:') ? o.weapon.slice(5) : '',
         art: o.art || '', effectScope: 'permanent', ownedOnly: o.ownedOnly, owned: new Set(S.owned), allowDuplicates: false, calc: S.calc, formula: activeFormula(), weaponOverrides: S.weaponOverrides }, S.moves);
       if (request !== bestRequest || result.cancelled) return;
       lastBest = result;
@@ -793,14 +841,16 @@
     const fs = b.style && (D.fightingstyles.data.find((s) => s.name === b.style)); rows.push(['Fighting style', esc(b.style || 'Combat (default)'), fs ? esc(obtainOf(fs)) : 'Base style, nothing to learn.']);
     const P = D.progression.data;
     if (b.faction === 'demon') rows.push(['Demon Progress', `Lv. ${b.demonProgress || 0}`, esc(P.demonProgress.obtain || '')]);
-    else rows.push(['Slayer Progress', 'Any', esc((P.slayerProgress || {}).obtain || '')]);
+    else rows.push(['Slayer Progress', `Lv. ${b.slayerProgress || 0}`, esc((P.slayerProgress || {}).obtain || '')]);
+    const T = Sv.treeSummary(b);
+    rows.push(['Skill tree', `${Sv.branches.filter((br) => T.tree[br.key]).map((br) => `${esc(Sv.TREE_LABEL[br.key])} ${T.tree[br.key]}/${Sv.nodesOf(br.key)}`).join(' · ') || '—'} <span class="small muted">(${T.spent}/${T.budget} points; moves: ${T.groups.filter((g) => T.moves[g.id]).map((g) => `${esc(g.label)} ${T.moves[g.id]}/${g.nodes.length}`).join(', ') || 'none'})</span>`, '']);
     return rows;
   }
   function goalStats(g, x) {
     const ev = x.ev, st = x.st; const cards = ev.m1Perm === null ? [['Known permanent contribution', fr(ev.m1PermTerms.offset), 'AD × ADF — without base B, not total damage'], ['Permanent M1', damageExpression(ev.m1PermTerms), 'B unknown for this weapon'], ['Permanent 5th hit', damageExpression(ev.finPermTerms), 'For information, not the ranking criterion']] : [['Permanent M1', fr(ev.m1Perm), 'damage per hit'], ['Permanent 5th hit', fr(ev.m1FinPerm), 'damage — info'], ['Permanent M1 DPS', fr(ev.dpsPerm), 'damage/s — info']];
     if (g === 'skills') cards.unshift(['Skill multiplier', '×' + fr(ev.skill.mult.mult, 4), (ev.skill.mult.parts || []).map((p) => p[0]).join(', ') || 'no bonus']);
     if (g === 'speed') cards.unshift(['Movement speed', pct(st.movementSpeedFactor), 'Movement Speed Factor'], ['Hits per second', fr(st.hitsPerSec, 3), `attack speed ${pct(st.attackSpeed)}`]);
-    if (g === 'tank') cards.unshift(['Effective HP (bonus)', fr(st.ehp, 0), 'HP ÷ (1 − reduction)'], ['Bonus HP', fr(st.hp, 0), `+${fr(st.maxHealth, 0)} HP, ${pct(st.maxHealthFactor)} max HP`], ['Damage reduction', pct(st.damageReductionFactor), `+${fr(st.damageReduction, 2)} flat reduction`], ['Block', fr(st.blockPoints, 2) + ' pts', `block regen ${pct(st.blockRegen)}, HP regen ${pct(st.healthRegen)}`]);
+    if (g === 'tank') { cards.length = 0; cards.push(['Survival score', fr(st.tankScore, 0), 'EHP + combat regen + block (model)'], ['Effective HP', fr(st.ehp, 0), st.lowHpDrf ? `${fr(st.ehpPlain, 0)} without Kamado's last-quarter bonus` : 'HP ÷ (1 − reduction)'], ['Max HP', fr(st.hp, 0), `(75 + ${fr(st.maxHealth, 0)}) × ${fr(1 + st.maxHealthFactor, 3)}`], ['Damage reduction', pct(st.damageReductionFactor, 2), 'Damage Reduction Factor, additive'], ['Block', fr(st.block, 0) + ' pts', `refill 1 pt / ${fr(1 / st.blockRate, 2)} s · weapon held`], ['Regen in combat', st.regenScore ? fr(st.regenScore, 0) + ' HP' : '—', st.regenScore ? 'during Regen Adrenal' : 'normal regen stops in combat']); }
     return cards.map(([k, v, s]) => `<div class="card"><div class="k">${esc(k)}</div><div class="v">${v}</div><div class="small muted">${esc(s)}</div></div>`).join('');
   }
   /* Same items / weapon / titles as the best build, every clan, with the skills that switch on for a limited time
@@ -831,11 +881,11 @@
     if (!r.results.length) { el.innerHTML = '<div class="panel err">No build found.</div>'; return; }
     const x = r.results[0], b = x.build;
     const partial = r.scoreKind === 'additional-m1';
-    const scoreTxt = { dps: 'M1 DPS', m1: 'damage per hit', burst: '5th hit damage', skills: 'skill multiplier', speed: 'movement × hits/s', tank: 'bonus effective HP' }[r.goal.id];
-    let h = `<div class="panel bb-card" id="bb-card"><h2>${partial ? 'Optimized permanent M1 contribution' : r.goal.id === 'dps' ? 'Optimized permanent M1 DPS over a whole kill' : 'Optimized permanent M1 damage'} <span class="small muted">${b.faction === 'slayer' ? 'Slayer' : 'Demon'} · T${S.best.tier} R${S.best.refine}</span></h2>
+    const scoreTxt = { dps: 'M1 DPS', m1: 'damage per hit', burst: '5th hit damage', skills: 'skill multiplier', speed: 'movement × hits/s', tank: 'survival score' }[r.goal.id];
+    let h = `<div class="panel bb-card" id="bb-card"><h2>${r.goal.id === 'tank' ? 'Optimized survival build' : partial ? 'Optimized permanent M1 contribution' : r.goal.id === 'dps' ? 'Optimized permanent M1 DPS over a whole kill' : 'Optimized permanent M1 damage'} <span class="small muted">${b.faction === 'slayer' ? 'Slayer' : 'Demon'} · T${S.best.tier} R${S.best.refine}</span></h2>
       ${partial ? '<div class="warn small" data-base-unresolved>Base B unknown: ranked on AD × ADF only, not on total damage.</div>' : ''}${ciScenarioHTML(x.ev)}
       <div class="small">Required effects: ${E.activeEffects(b).filter(z => z.active).map(z => esc(z.e.name)).join(' · ') || 'no conditional effect'}.</div>
-      <details class="secondary-tools" data-search-explanation><summary>How this build was calculated</summary><p class="small">Catalogue read, valid combinations generated, equivalent candidates grouped and dominated ones removed, then ranked by ${partial ? 'the known permanent AD × permanent ADF contribution.' : '(base + permanent AD) × permanent ADF.'}</p><p class="small">${r.stats.evals.toLocaleString('en-US')} candidates calculated after reduction. Modes, marks, buffs, Combat Intuition, skill damage and cadence do not decide the ranking.</p></details>
+      <details class="secondary-tools" data-search-explanation><summary>How this build was calculated</summary><p class="small">Catalogue read, valid combinations generated, equivalent candidates grouped and dominated ones removed, then ranked by ${r.goal.id === 'tank' ? 'the survival score, each build with its own exact best skill tree.' : partial ? 'the known permanent AD × permanent ADF contribution.' : '(base + permanent AD) × permanent ADF.'}</p><p class="small">${r.stats.evals.toLocaleString('en-US')} candidates calculated after reduction. Modes, marks, buffs, Combat Intuition, skill damage and cadence do not decide the ranking.</p></details>
       <details class="secondary-tools"><summary>Result conditions</summary>${r.assumptions && r.assumptions.length ? `<ul class="small muted">${r.assumptions.map(a => `<li>${esc(a)}</li>`).join('')}</ul>` : ''}
       ${x.ev.hitStages ? hitStagesHTML(x.ev) : ''}
       <div class="small">${flagChips(x.ev.flags)}</div>

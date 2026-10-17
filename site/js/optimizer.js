@@ -63,7 +63,7 @@
     const itemVec = (it) => { const st = E.itemStatsAt(it, ET); return [st.ad, st.adf, (st.asf || 1) - 1]; };
     const perCat = {}; const pruneInfo = {};
     cats.forEach((c) => {
-      let items = E.equippable().filter((it) => E.catOf(it) === c && E.factionAllowed(it.faction, opts.faction, rules) && confOk(it.confidence, opts.excludeLow) && (!useOwned || owned.has(it.name)));
+      let items = E.equippable().filter((it) => E.catOf(it) === c && E.factionAllowed(it.faction, opts.faction, rules) && confOk(it.confidence, opts.excludeLow) && (!useOwned || owned.has(it.name)) && (opts.includeCodeOnly || !it.codeOnly));
       items = items.filter((it) => identityNames.has(it.name) || (it.additionalDamage || 0) > 0 || (it.additionalDamageFactor || 1) > 1 || (it.attackSpeedFactor || 1) > 1);
       const groups = groupEq(items, itemVec, identityNames, itemDamageVector);
       const cap = Math.min(E.catMax(c), MAXE);
@@ -106,7 +106,7 @@
     }
     const accCombos = accKept;
     // ---------------- titles ----------------
-    const allTitles = D.titles.data;
+    const allTitles = D.titles.data.filter((t) => opts.includeCodeOnly || !t.codeOnly); // code-only titles (in the code, not confirmed in game) only on request
     const unlocked = new Set(opts.titlePool === 'unlocked' ? (tpl.unlockedTitles || []) : allTitles.map((t) => t.name));
     let pool = allTitles.filter((t) => unlocked.has(t.name) && confOk(t.confidence, opts.excludeLow));
     const tv = (t) => { const b = t.buffWhileEquipped || {}; const artOk = !t.appliesToArt || t.appliesToArt === tpl.art; return [b.additionalDamage || 0, b.additionalDamageFactor || 1, (b.attackSpeedFactor || 1) - 1, artOk ? b.breathingDamageFactor || 1 : 1, artOk ? b.evilArtDamageFactor || 1 : 1]; };

@@ -8,6 +8,7 @@ Ouvrir `site/index.html` par double-clic : ça marche en `file://`, sans serveur
 - `site/js/config.js` : **formule active** et constantes (base M1, cadence M1, modes, arrondi…)
 - `site/js/engine.js` : calcul (une seule implémentation de formule, `core()`), rotation, validation
 - `site/js/optimizer.js` : élagage par dominance puis recherche exhaustive
+- `site/js/survival.js` : arbre de compétences (coûts du code), PV / EHP / blocage / régén, optimiseur exact de l'arbre
 - `site/js/app.js` : interface (FR). L'état est sauvé dans le `localStorage` (clé `ps2calc_v1`)
 - `tools/build_data_js.py` : regroupe `data/*.json` dans `site/js/data.js`
 - `tools/headless_test.py` : test Chrome headless (erreurs console + captures dans `screenshots/`)
@@ -81,3 +82,12 @@ Les 12 tables de coffres sont présentes mais leurs identifiants d’objets sont
 masqués dans l’export ; ils ne sont pas supposés. La formule M1 reste une simulation.
 Méthode, commandes et limites : `.cache/import/COMPLEMENTS_20260929.md`.
 
+
+## Arbre de compétences et objectif Survie / Tank (17/10/2026)
+- Données corrigées depuis le code du 15/10/2026 : PV de base 75, progression Slayer (niv. 2 à 4), titres Relentless / Calamity's End (2,5 % de réduction) et Heaven's Doorstep (40 PV, 3,5 %), PV de collection des titres, Firstlight Top/Bottom, blocage des armes Firstlight, Kamado (+10 % de réduction sous 25 % PV, Regen Adrenal).
+- Black Dragon Armour, Sky Warden et Living Legend sont présents dans le code mais pas confirmés en jeu : marqués `codeOnly` et exclus par défaut (case à cocher pour les inclure).
+- `data/skillnodes.json` : branches de stats, coûts des nœuds et compétences achetables (arts, clans, armes, styles, innées) extraits du code. Budget : 3 × (niveau − 1), soit 672 points au niveau 225.
+- Calculateur : section « Progression & Skill tree » (édition de l'arbre et des compétences achetées, optimiseur exact Survie / Dégâts, hypothèses en infobulle) et section « Survival of this build ».
+- Meilleur build : objectif « Survival / Tank », chaque build est classé avec son meilleur arbre (compétences requises achetées d'abord).
+- Validation du loadout : art non porté par l'arme, style de combat avec une arme, objets ou titres hors jeu confirmé.
+- Les 14 corrections de dégâts de compétences ne s'appliquent pas : `moves.json` ne contient aucune valeur de dégâts (saisies par l'utilisateur).

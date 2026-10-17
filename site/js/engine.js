@@ -101,12 +101,25 @@
     return ok('Nightfall Top') && ok('Nightfall Bottom');
   }
 
+  /* ---------------- skill tree allocation (data/skillnodes.json) ----------------
+     b.tree = node count per stat branch (prefix-only in the game). The damage engine still reads b.skillNodes for the
+     Additional Damage nodes, so both are kept in sync: skillNodes = the first tree.additionalDamage AD nodes. */
+  const TREE_BRANCHES = ((D.skillnodes || {}).statBranches || []);
+  const AD_NODES = D.skilltree.data.filter((n) => n.additionalDamage).map((n) => n.name);
+  function treeNodes(key) { const br = TREE_BRANCHES.find((x) => x.key === key); return br ? Math.floor(C.maxLevel / br.ratio) : 0; }
+  function treeOf(b) {
+    const t = {}, src = (b && b.tree) || {};
+    TREE_BRANCHES.forEach((br) => { t[br.key] = Math.max(0, Math.min(treeNodes(br.key), Math.round(+src[br.key] || 0))); });
+    return t;
+  }
+  function setTree(b, tree) { b.tree = treeOf({ tree }); b.skillNodes = AD_NODES.slice(0, Math.min(AD_NODES.length, b.tree.additionalDamage || 0)); return b; }
+
   /* ---------------- build model ---------------- */
   function defaultBuild(faction) {
     return {
       name: 'Build', level: C.maxLevel, mastery: C.baseM1.maxMastery, baseOverride: null, faction: faction || 'slayer', clan: null, weapon: null,
       tier: 1, refine: 0, weaponOverride: { ad: null, adf: null }, equipment: [], titles: [null, null, null], unlockedTitles: [],
-      skillNodes: [], demonProgress: 0, art: null, style: null,
+      skillNodes: [], tree: null, treeMoves: null, demonProgress: 0, slayerProgress: 0, allTitlesCollection: false, includeCodeOnly: false, art: null, style: null,
       toggles: { temp: false, mode: false, mark: false }, conds: {}, inputs: { ciMode: 'auto', ciStored: 0, recentSkillDamage: 0, stacks: {} }, target: 'npc',
       uptime: C.defaultTempUptime, rules: {},
     };
@@ -136,6 +149,9 @@
     out.unlockedTitles = (out.unlockedTitles || []).map((n) => resolveName('titles', n));
     if (out.rules) delete out.rules.redOniSeparateSlot;
     out.titles = (out.titles || []).concat([null, null, null]).slice(0, C.maxTitles || D.rules.maxTitles || 3);
+    // old builds have only AD checkboxes: their count becomes the AD branch (the game only allows a prefix)
+    if (!out.tree) out.tree = { additionalDamage: AD_NODES.filter((n) => (out.skillNodes || []).includes(n)).length };
+    setTree(out, out.tree);
     return out;
   }
   function validateBuild(b) {
@@ -157,6 +173,11 @@
     if (b.weapon) { const w = IDX.weapons[b.weapon]; if (w && !factionAllowed(w.faction, b.faction, b.rules)) errs.push(`${b.weapon} is a ${w.faction} weapon.`); if (w && !w.faction) warns.push(`${b.weapon}: usable by both factions.`); }
     const t = b.titles.filter(Boolean); if (new Set(t).size !== t.length) errs.push('The same title is equipped twice.');
     if (b.art) { const art = IDX.breathings[b.art] || IDX.bdas[b.art]; if (art && !factionAllowed(art.faction, b.faction)) errs.push(`${b.art} is not available for this faction.`); }
+    // Loadout (game: one held toolbar item at a time; Skills_Provider shows the held item's skills; Powers/Resolve.LaneCarries)
+    if (b.weapon && b.art) { const w = IDX.weapons[b.weapon]; if (w && !weaponArtOk(w, b.faction, b.art)) warns.push(`${b.art} cannot be used with ${b.weapon}: its moves only appear on a held item that carries the art (Breathing / Demon Art lane and category).`); }
+    if (b.style && b.weapon && b.weapon !== ((D.rules.fightingStyleTool || {}).name || 'Fighting Style')) warns.push(`${b.style} sits on the separate Fighting Style tool: casting it means putting ${b.weapon} away, and the two items' stats never add up (only the held item counts).`);
+    eq.forEach((n) => { const it = IDX.equipment[n]; if (it && it.codeOnly) warns.push(`${n}: in the game code, not confirmed in game.`); });
+    t.forEach((n) => { const x = IDX.titles[n]; if (x && x.codeOnly) warns.push(`${n}: in the game code, not confirmed in game.`); });
     return { errs, warns };
   }
 
@@ -541,7 +562,7 @@
   }
   function fmt(v, dec) { if (v === null || v === undefined || Number.isNaN(v)) return '—'; const k = dec === undefined ? C.displayDecimals : dec; return (+v).toLocaleString('en-US', { maximumFractionDigits: k, minimumFractionDigits: 0 }); }
 
-  window.PS2Engine = { fightDps, fightDpsRaw, huntPct, bleedOf, weaponArts, weaponArtOk, laneCarries, hitStages, seriesTierMult, itemStatsAt, equipSlots, nightfallHuntOn, weaponStatsAt, timingOf, hitsPerSec, resolveName, baseForWeaponObj, finFrom, avgHit, D, C, IDX, CONF_RANK, minConf, srcOf, entrySources, ruleValue, slotOf, catOf, catMax, catLabel, itemLabel, equipList, slotTypes, factionAllowed, equippable, defaultBuild, normalizeBuild, validateBuild, weaponStats, collect, aggregate, core, m1From, hitsPerSec, evaluate, explainFormula, fmt, movesFor, setMoveOverrides, timed, usable, simulate, moveFinal, pveMult, skillMult, activeEffects };
+  window.PS2Engine = { treeNodes, treeOf, setTree, fightDps, fightDpsRaw, huntPct, bleedOf, weaponArts, weaponArtOk, laneCarries, hitStages, seriesTierMult, itemStatsAt, equipSlots, nightfallHuntOn, weaponStatsAt, timingOf, hitsPerSec, resolveName, baseForWeaponObj, finFrom, avgHit, D, C, IDX, CONF_RANK, minConf, srcOf, entrySources, ruleValue, slotOf, catOf, catMax, catLabel, itemLabel, equipList, slotTypes, factionAllowed, equippable, defaultBuild, normalizeBuild, validateBuild, weaponStats, collect, aggregate, core, m1From, hitsPerSec, evaluate, explainFormula, fmt, movesFor, setMoveOverrides, timed, usable, simulate, moveFinal, pveMult, skillMult, activeEffects };
   window.PS2EngineFactory = initEngine;
   Object.assign(window.PS2Engine, { statRound, resolvedStats, combatIntuition, withAutoCI, evaluatePermanent, m1Terms });
 })();
