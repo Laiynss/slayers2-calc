@@ -82,5 +82,23 @@
     1.15,
     1.3
   ],
-  "seriesTierNote": "Series items (Nightfall / Firstlight): stats × 1 / 1.15 / 1.3 by tier (T1 / T2 / T3). Refine only applies to RefineStats (Nightfall Top / Bottom: max HP only)."
+  "seriesTierNote": "Series items (Nightfall / Firstlight): stats × 1 / 1.15 / 1.3 by tier (T1 / T2 / T3). Refine only applies to RefineStats (Nightfall Top / Bottom: max HP only).",
+  "survivalModel": {
+    "baseHealth": 75,
+    "baseBlockPoints": 5,
+    "baseHealthRegenPerSec": 0.01,
+    "blockRegenIntervalSec": 1.7,
+    "fightSec": 60,
+    "blockRefillSecPerFight": 20,
+    "damagePerBlockPoint": 5.5,
+    "notes": "Tank score (model, not a game number): EHP + health regained during Regen Adrenal windows + damage absorbed by block. EHP = (75 + ΣMax Health) × (1 + ΣMax Health Factor) / (1 − ΣDRF), DRF additive (the factor application and the damage-taken step run on the server). Kamado: the last 25 % of HP uses DRF + 10 %. Regen: normal regen stops in combat, so only Regen Adrenal windows count (7 s every 45 s = 14 s in a 60 s fight) at 1 % of max HP per second × (1 + ΣHealth Regen Speed + 0.14) / (1 − DRF). Block: round(5 + ΣBlock Points) points plus the refill over 20 s per fight at 1 point every 1.7 / (1 + ΣBlock Regen) s, each point worth 5.5 damage (median of 128 hits, mastery 400, attacker with 0 AD). Stamina, stamina regen and AD score 0 (tie-breakers only)."
+  },
+  "fightingStyleTool": {
+    "name": "Fighting Style",
+    "note": "Items/Style/Fighting Style: a separate toolbar item (AD 3, ADF 0.05, Block Points 3) that carries the learned fighting style (Soryu, Tai Chi, Reaper) and the Shockwave lane. Only the held item's ActiveToolStats count, so its stats never stack with the weapon's: casting a style move means putting the weapon away."
+  },
+  "clanSkillsTool": {
+    "name": "Clan Skills",
+    "note": "CAM/Clans/ClanSkills: clan skills sit on their own 'Clan Skills' toolbar item (no stats); the weapon's ActiveToolStats do not count while it is held."
+  }
 }

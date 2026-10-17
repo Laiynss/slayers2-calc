@@ -10,8 +10,8 @@
       "baseM1ByLevel": null,
       "levelScalingFormula": null,
       "skillPointsPerLevel": 3,
-      "totalSkillPointsAtMax": 675,
-      "notes": "3 skill points per level, 675 at Lv225 (user, 2026-09-26). Base M1 = 10 at Lv225 is the user's measurement. A Lv221 base of 9.52 was quoted earlier but equals 19.37 - 9.85 exactly (observed hit minus displayed AD), so it is DERIVED under the Base+AD assumption, not measured. No public source gives base M1 by level. One allthings title says \"0 to 255\" (typo/conflict).",
+      "totalSkillPointsAtMax": 672,
+      "notes": "3 skill points per level, 675 at Lv225 (user, 2026-09-26). Base M1 = 10 at Lv225 is the user's measurement. A Lv221 base of 9.52 was quoted earlier but equals 19.37 - 9.85 exactly (observed hit minus displayed AD), so it is DERIVED under the Base+AD assumption, not measured. No public source gives base M1 by level. One allthings title says \"0 to 255\" (typo/conflict). Code (capture 2026-10-15): a fresh level-1 character has SkillPoints 0 and gameSettings.skillPointsPerLevel = 3, so level L gives 3 x (L - 1) points: 672 at level 225 (675 was off by one level). Base Health = 75 (gameSettings.BaseStats; checked live: 192 = 75 + Tomioka 117).",
       "sources": [
         {
           "url": "user in-game test (lyshiell)",
@@ -39,7 +39,10 @@
       ],
       "date": "2026-09-26",
       "patch": "V0.110-V0.182 era (no later change found)",
-      "confidence": "high"
+      "confidence": "high",
+      "baseHealth": 75,
+      "baseBlockPoints": 5,
+      "baseHealthRegen": 0.01
     },
     "demonProgress": {
       "name": "Demon Progress",
@@ -116,16 +119,25 @@
       "maxLevel": 4,
       "atMax": {
         "additionalDamage": null,
-        "breathingDamageFactorAdd": null
+        "breathingDamageFactorAdd": null,
+        "maxHealth": 225,
+        "maxHealthFactorAdd": 0.2,
+        "maxStamina": 40
       },
       "perLevel": null,
-      "notes": "Reported as HP/stamina only plus a Breathing Boost movement skill (15.2 s). No damage bonus found. Verify the in-game panel.",
+      "notes": "CAM/Global/PlayerProgression Levels (capture 2026-10-15): the Slayer ladder gives the same HP as the Demon one (+50 / +75 / +100 HP, +5 / +7 / +8 % Max Health Factor, summed: +225 HP, +20 %) plus +15 / +25 Max Stamina and the Breathing Boost skill at level 4. No damage bonus.",
       "sources": [
         {
           "url": "https://sportsrant.indiatimes.com/gaming/slayers-2-breathing-boost-guide-how-to-raise-slayer-progress-and-get-the-hidden-speed-skill/articleshow/134450792.html",
           "sourceType": "wiki",
           "date": "2026-09-24",
           "key": "sr_slayerprog"
+        },
+        {
+          "url": null,
+          "sourceType": "game data (decompiled client modules, capture 2026-10-15)",
+          "date": "2026-10-15",
+          "key": "game_dump_1015"
         }
       ],
       "sourceType": [
@@ -133,8 +145,26 @@
       ],
       "date": "2026-09-24",
       "patch": "V0.110-V0.182 era (no later change found)",
-      "confidence": "medium",
-      "obtain": "Slayer progression (Player Info → Progression): HP / stamina and the Breathing Boost skill, no damage bonus"
+      "confidence": "high",
+      "obtain": "Slayer progression (Player Info → Progression): 4 levels; lv. 2 = +50 HP, +5 % max HP, +15 stamina; lv. 3 = +75 HP, +7 %, +25 stamina; lv. 4 = +100 HP, +8 %, Breathing Boost. No damage bonus.",
+      "levels": {
+        "1": {},
+        "2": {
+          "maxHealth": 50,
+          "maxHealthFactor": 1.05,
+          "maxStamina": 15
+        },
+        "3": {
+          "maxHealth": 75,
+          "maxHealthFactor": 1.07,
+          "maxStamina": 25
+        },
+        "4": {
+          "maxHealth": 100,
+          "maxHealthFactor": 1.08,
+          "breathingBoost": true
+        }
+      }
     },
     "mastery": {
       "name": "Weapon / Breathing / BDA mastery",

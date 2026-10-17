@@ -1,0 +1,578 @@
+{
+  "generated": "2026-10-17",
+  "currentPatch": "V0.25 (client capture 2026-10-15)",
+  "source": "Decompiled client modules, capture of 2026-10-15: CAM/Global/SkillService/{Stats, SkillTreeholder, SkillTreeholder/SkillTreeConfig}, CAM/Global/gameSettings, CAM/Global/Powers/*, CAM/Clans/{ClanSkills, *}, Items/Weapons/*, Items/Katana/*.",
+  "notes": "Skill points: 3 per level from level 1 (a fresh character has SkillPoints 0), so level L gives 3 x (L - 1) points (672 at level 225). The grant itself runs on the server. Stat branches are prefix-only (Stats.IsSkillUnlocked: node index <= count). Move, clan and innate nodes use the default SkillPoints rule {Start 3, IncrementAmount 3}: node n costs 3n, in order; no power, item or clan overrides SkillTreeRule in the capture. Breathing / Demon Art / Weapon / Fighting Style nodes are also gated by mastery {Start 14, TreeIndexFactor 13, PositionOffset -1} (a requirement, not spent). Bosses: some last moves also need a boss kill (Boss requirement), not modelled here.",
+  "skillPointsPerLevel": 3,
+  "startingSkillPoints": 0,
+  "defaultNodeRule": {
+    "start": 3,
+    "increment": 3
+  },
+  "masteryGate": {
+    "start": 14,
+    "treeIndexFactor": 13,
+    "positionOffset": -1
+  },
+  "statBranches": [
+    {
+      "key": "maxHealth",
+      "stat": "Max Health",
+      "ratio": 37,
+      "isRatio": false,
+      "value": {
+        "start": 40,
+        "stepFactor": 75,
+        "stepAccel": 2
+      },
+      "rule": {
+        "start": 7,
+        "increment": 9
+      }
+    },
+    {
+      "key": "healthRegen",
+      "stat": "Health Regen Speed",
+      "ratio": 37,
+      "isRatio": true,
+      "value": {
+        "start": 1,
+        "stepFactor": 0.15
+      },
+      "rule": null
+    },
+    {
+      "key": "maxStamina",
+      "stat": "Max Stamina",
+      "ratio": 28,
+      "isRatio": false,
+      "value": {
+        "start": 15,
+        "stepFactor": 17,
+        "stepAccel": 2
+      },
+      "rule": {
+        "start": 4,
+        "increment": 4
+      }
+    },
+    {
+      "key": "staminaRegen",
+      "stat": "Stamina Regen Speed",
+      "ratio": 37,
+      "isRatio": true,
+      "value": {
+        "start": 1,
+        "stepFactor": 0.15,
+        "custom": [
+          1.17,
+          1.32,
+          1.46,
+          1.58,
+          1.7,
+          1.8
+        ]
+      },
+      "rule": {
+        "start": 6,
+        "increment": 6
+      }
+    },
+    {
+      "key": "blockPoints",
+      "stat": "Block Points",
+      "ratio": 37,
+      "isRatio": false,
+      "value": {
+        "start": 1,
+        "stepFactor": 1.25,
+        "stepAccel": 0.1
+      },
+      "rule": {
+        "start": 12,
+        "increment": 12
+      }
+    },
+    {
+      "key": "blockRegen",
+      "stat": "Block Regen",
+      "ratio": 56,
+      "isRatio": true,
+      "value": {
+        "start": 1,
+        "stepFactor": 0.15
+      },
+      "rule": {
+        "start": 12,
+        "increment": 12
+      }
+    },
+    {
+      "key": "additionalDamage",
+      "stat": "Additional Damage",
+      "ratio": 45,
+      "isRatio": false,
+      "value": {
+        "start": 0.5,
+        "stepFactor": 0.5,
+        "stepAccel": 0.1
+      },
+      "rule": {
+        "start": 12,
+        "increment": 12
+      }
+    }
+  ],
+  "innate": [
+    "Double Jump",
+    "Wall Climb"
+  ],
+  "arts": {
+    "Insect Breathing": [
+      "Compound Eye Hexagon",
+      "True Flutter",
+      "Fluttering Sting",
+      "Hundred-Legged Zigzag",
+      "Illusory Light"
+    ],
+    "Flame Breathing": [
+      "Unknowing Fire",
+      "Blazing Universe",
+      "Flame Undulation",
+      "Flame Tiger",
+      "Purgatory"
+    ],
+    "Water Breathing": [
+      "Water Surface Slash",
+      "Whirl Pool",
+      "Water Wheel",
+      "Constant Flux",
+      "Dead Calm"
+    ],
+    "Thunder Breathing": [
+      "Thunder Clap and Flash",
+      "Lightning Fold",
+      "Rice Spirit",
+      "Godspeed",
+      "Flaming Thunder God"
+    ],
+    "Wind Breathing": [
+      "Mountain Wind",
+      "Purifying Claws",
+      "Rising Dust Storm",
+      "Whirlwind Cutter",
+      "Idaten Typhoon"
+    ],
+    "Serpent Breathing": [
+      "Serpent Slash",
+      "Coil Choke",
+      "Venom Fangs",
+      "Twin-Headed Reptile",
+      "Slithering Serpent"
+    ],
+    "Sound Breathing": [
+      "Bursting Bloom",
+      "Roar",
+      "Exploding Beads",
+      "Resounding Slashes",
+      "String Performance"
+    ],
+    "Stone Breathing": [
+      "Volcanic Conquest",
+      "Seismic Burst",
+      "Upper Smash",
+      "Stone Wall",
+      "Arcs of Justice"
+    ],
+    "Blood Manipulation": [
+      "Bend",
+      "Rampant Arc Rampage",
+      "On Slaught",
+      "Rotating Blood Scythe",
+      "Circular Slashes"
+    ],
+    "Obi Manipulation": [
+      "Obi Barrage",
+      "Obi Pursuit",
+      "Obi Grab",
+      "Obi Field",
+      "Obi Charge"
+    ],
+    "Pyrokinesis": [
+      "Blood Tiles",
+      "Blood Strike",
+      "Fiery Slash",
+      "Heel Bash",
+      "Blood Rupture"
+    ],
+    "Shockwave": [
+      "Demon Core",
+      "Compass Needle",
+      "Explosive Fury",
+      "Flashing Willow",
+      "Annihilation Type"
+    ],
+    "Cryokinesis": [
+      "Wintry Icicles",
+      "Cold White Princesses",
+      "Barren Hanging Garden",
+      "Freezing Cloud",
+      "Bodhisattva"
+    ],
+    "Dream Manipulation": [
+      "Melodic Whisper",
+      "Ordained Flesh",
+      "Piercing Flesh",
+      "Flesh Barrage",
+      "Flesh Monster"
+    ],
+    "Arrow Flight": [
+      "Arrow Flight",
+      "Arrow Eruption",
+      "Arrow Smackdown",
+      "Torrential Arrows",
+      "Koketsu Arrow"
+    ],
+    "Reaper (BDA)": [
+      "Reap Of Despair",
+      "Reaptide",
+      "Sonido",
+      "Phantom Step",
+      "Sonido Surge"
+    ],
+    "Tamari (Temari balls)": [
+      "Spinning Throw",
+      "Dunk",
+      "Piercing Kick",
+      "Meteor",
+      "Spiraling Shot"
+    ]
+  },
+  "styles": {
+    "Soryu": [
+      "Bone Breaker",
+      "Face Breaker"
+    ],
+    "Tai Chi": [
+      "Flowing Palm",
+      "Twin Harmony"
+    ],
+    "Reaper": [
+      "Cross Reaver",
+      "Traversal Reap"
+    ]
+  },
+  "clans": {
+    "Rengoku": [
+      {
+        "name": "Indomitable Will"
+      },
+      {
+        "name": "Heart Ablaze Mode"
+      }
+    ],
+    "Kamado": [
+      {
+        "name": "Indomitable Will"
+      },
+      {
+        "name": "Headbutt"
+      },
+      {
+        "name": "Combat Intuition"
+      },
+      {
+        "name": "Regen Adrenal",
+        "race": [
+          "Demon",
+          "Hybrid"
+        ]
+      }
+    ],
+    "Soyama": [
+      {
+        "name": "Indomitable Will"
+      },
+      {
+        "name": "Bell Splitter"
+      },
+      {
+        "name": "Combat Intuition"
+      }
+    ],
+    "Uzui": [
+      {
+        "name": "Enhanced Hearing"
+      },
+      {
+        "name": "Vital Draw"
+      },
+      {
+        "name": "Musical Score"
+      }
+    ],
+    "Iguro": [
+      {
+        "name": "Kaburamaru"
+      },
+      {
+        "name": "Serpent's Wrath Mode"
+      },
+      {
+        "name": "Flash Step"
+      }
+    ],
+    "Agatsuma": [
+      {
+        "name": "Enhanced Hearing"
+      },
+      {
+        "name": "Sleepless Knight Mode"
+      }
+    ],
+    "Douma": [
+      {
+        "name": "Extrasensory Perception"
+      },
+      {
+        "name": "Speed & Reflex"
+      }
+    ],
+    "Shinazugawa": [
+      {
+        "name": "Marechi's Blade"
+      },
+      {
+        "name": "Windstorm Vigor Mode"
+      }
+    ],
+    "Himejima": [
+      {
+        "name": "Enhanced Hearing"
+      },
+      {
+        "name": "Stone Skin Mode"
+      }
+    ],
+    "Tamayo": [
+      {
+        "name": "Pharmaceutical Skills"
+      },
+      {
+        "name": "Demon Coagulant"
+      },
+      {
+        "name": "Blood Bewitchment"
+      }
+    ],
+    "Tomioka": [
+      {
+        "name": "Flowing Motion"
+      }
+    ],
+    "Shabana": [
+      {
+        "name": "Core Detachment"
+      },
+      {
+        "name": "Poison Generation"
+      }
+    ],
+    "Kocho": [
+      {
+        "name": "Poison Draw Mode"
+      }
+    ],
+    "Ubuyashiki": [
+      {
+        "name": "Self-Destruct"
+      },
+      {
+        "name": "Soothing Voice"
+      },
+      {
+        "name": "Demon Slayer Summon"
+      }
+    ],
+    "Sabito": [
+      {
+        "name": "Ghost Attendance Mode"
+      }
+    ],
+    "Yahaba": [
+      {
+        "name": "Disruption Pulse"
+      }
+    ],
+    "Urokodaki": [],
+    "Susumaru": [],
+    "Makomo": [
+      {
+        "name": "Ghost Attendance Mode"
+      }
+    ],
+    "Kaneki": [],
+    "Kurotsume": [],
+    "Aoshima": [],
+    "Aori": [],
+    "Yamagiri": [],
+    "Aokawa": [],
+    "Saito": [],
+    "Yukimori": [],
+    "Kanzaki": []
+  },
+  "weapons": {
+    "Firstlight Insect Katana": [],
+    "Insect Katana": [],
+    "Nightfall Katana": [],
+    "Nightfall Serpent Katana": [],
+    "Nightfall Claws": [
+      "TriClaw Reversal",
+      "Predator Claws"
+    ],
+    "Nightfall Sickles": [
+      "Execution Scyther",
+      "Scyther Vortex"
+    ],
+    "Nightfall Scythe": [
+      "Reaper Slash",
+      "Blood Lust"
+    ],
+    "Nightfall Gauntlet": [
+      "Flash Fist",
+      "Shatter Step",
+      "Shoulder Throw"
+    ],
+    "Nightfall Axe & Mace": [],
+    "Firstlight Tanto": [
+      "Phantom Barrage",
+      "Spiral Fang",
+      "Tanto Descent"
+    ],
+    "Firstlight Spear": [
+      "Storm Rush",
+      "Storm Piercer"
+    ],
+    "Firstlight War Fans": [
+      "War Gale Wind",
+      "War Chant"
+    ],
+    "Firstlight Bladed Wagasa": [
+      "Floating Grace",
+      "Pale Petals",
+      "Shade Breaker"
+    ],
+    "Lost Shotgun": [
+      "Buck Shot",
+      "Point Blank",
+      "Shellshock Frenzy"
+    ],
+    "Firstlight Katana": [],
+    "Firstlight Sound Cleavers": [],
+    "Volcanic Katana": [],
+    "Tornadic Katana": [],
+    "Seismic Axe & Mace": [],
+    "Tidal Katana": [],
+    "Thundercloud Katana": [],
+    "Butterfly Katana": [],
+    "Serpentine Katana": [],
+    "Axe & Mace": [],
+    "Tanto": [
+      "Phantom Barrage",
+      "Spiral Fang",
+      "Tanto Descent"
+    ],
+    "Scythe": [
+      "Reaper Slash",
+      "Blood Lust"
+    ],
+    "Shotgun": [
+      "Buck Shot",
+      "Point Blank",
+      "Shellshock Frenzy"
+    ],
+    "War Fans": [
+      "War Gale Wind",
+      "War Chant"
+    ],
+    "Gauntlet": [
+      "Flash Fist",
+      "Shatter Step",
+      "Shoulder Throw"
+    ],
+    "Blood Sickles": [],
+    "Bladed Wagasa": [
+      "Floating Grace",
+      "Pale Petals",
+      "Shade Breaker"
+    ],
+    "Claws": [
+      "TriClaw Reversal",
+      "Predator Claws"
+    ],
+    "Sickles": [
+      "Execution Scyther",
+      "Scyther Vortex"
+    ],
+    "Spear": [
+      "Storm Rush",
+      "Storm Piercer"
+    ],
+    "Cutlass": [
+      "Double Cut",
+      "Quick Draw"
+    ],
+    "Flame Katana": [],
+    "Wind Katana": [],
+    "Sound Katanas": [],
+    "Thunder Katana": [],
+    "Water Katana": [],
+    "Serpent Katana": [],
+    "Enryu Katana": [],
+    "Shinkage Katana": [],
+    "Tengoku Katana": [],
+    "Fancy Katana": [],
+    "Reverb Cleavers": [],
+    "Damascus Bladed Wagasa": [
+      "Floating Grace",
+      "Pale Petals",
+      "Shade Breaker"
+    ],
+    "Damascus Claws": [
+      "TriClaw Reversal",
+      "Predator Claws"
+    ],
+    "Damascus Gauntlet": [
+      "Flash Fist",
+      "Shatter Step",
+      "Shoulder Throw"
+    ],
+    "Damascus Scythe": [
+      "Reaper Slash",
+      "Blood Lust"
+    ],
+    "Damascus Shotgun": [
+      "Buck Shot",
+      "Point Blank",
+      "Shellshock Frenzy"
+    ],
+    "Damascus Sickles": [
+      "Execution Scyther",
+      "Scyther Vortex"
+    ],
+    "Damascus Spear": [
+      "Storm Rush",
+      "Storm Piercer"
+    ],
+    "Damascus Tanto": [
+      "Phantom Barrage",
+      "Spiral Fang",
+      "Tanto Descent"
+    ],
+    "Damascus War Fans": [
+      "War Gale Wind",
+      "War Chant"
+    ],
+    "Ocean Wave Katana": []
+  }
+}

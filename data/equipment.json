@@ -8796,7 +8796,7 @@
       "conditions": [],
       "mutuallyExclusiveWith": [],
       "aliases": [],
-      "notes": "",
+      "notes": "In the code (Items/Outfits/Black Dragon Armour), not confirmed in game: no recipe, drop or quest found. Excluded from the optimizers unless code-only items are allowed.",
       "sources": [
         {
           "key": "game_dump",
@@ -8833,7 +8833,8 @@
       "availability": "UNKNOWN: defined in the game files; how to get it is unknown.",
       "recipeIds": [],
       "questRewards": [],
-      "drops": []
+      "drops": [],
+      "codeOnly": true
     },
     {
       "name": "Black Kumo Slayers Uniform",
@@ -9083,17 +9084,17 @@
       "critChance": null,
       "otherStats": {
         "maxHealth": 180,
-        "maxHealthFactor": 1.03,
+        "maxHealthFactor": 1.02,
         "healthRegen": 1.115,
         "maxStamina": 100,
-        "damageReductionFactor": 1.05
+        "damageReductionFactor": 1.035
       },
       "series": "Firstlight",
       "maxTier": 3,
       "conditions": [],
       "mutuallyExclusiveWith": [],
       "aliases": [],
-      "notes": "",
+      "notes": "Stats from the code (Items/Outfits, capture 2026-10-15): Max Health Factor 0.02 and Damage Reduction Factor 0.035 (were 0.03 / 0.05). RefineStats = Max Health (armour refine not modelled).",
       "sources": [
         {
           "key": "game_dump",
@@ -9106,6 +9107,12 @@
           "sourceType": "official",
           "date": "2026-10-02",
           "key": "official_v0195"
+        },
+        {
+          "url": null,
+          "sourceType": "game data (decompiled client modules, capture 2026-10-15)",
+          "date": "2026-10-15",
+          "key": "game_dump_1015"
         }
       ],
       "sourceType": [
@@ -9141,7 +9148,10 @@
       ],
       "questRewards": [],
       "drops": [],
-      "v0195": "Stamina 63 -> 100, damage reduction 4.6 % -> 5 %"
+      "v0195": "Stamina 63 -> 100, damage reduction 4.6 % -> 5 %",
+      "refineStats": [
+        "Max Health"
+      ]
     },
     {
       "name": "Firstlight Top",
@@ -9157,17 +9167,17 @@
       "critChance": null,
       "otherStats": {
         "maxHealth": 180,
-        "maxHealthFactor": 1.03,
+        "maxHealthFactor": 1.02,
         "healthRegen": 1.115,
         "maxStamina": 100,
-        "damageReductionFactor": 1.05
+        "damageReductionFactor": 1.035
       },
       "series": "Firstlight",
       "maxTier": 3,
       "conditions": [],
       "mutuallyExclusiveWith": [],
       "aliases": [],
-      "notes": "",
+      "notes": "Stats from the code (Items/Outfits, capture 2026-10-15): Max Health Factor 0.02 and Damage Reduction Factor 0.035 (were 0.03 / 0.05). RefineStats = Max Health (armour refine not modelled).",
       "sources": [
         {
           "key": "game_dump",
@@ -9180,6 +9190,12 @@
           "sourceType": "official",
           "date": "2026-10-02",
           "key": "official_v0195"
+        },
+        {
+          "url": null,
+          "sourceType": "game data (decompiled client modules, capture 2026-10-15)",
+          "date": "2026-10-15",
+          "key": "game_dump_1015"
         }
       ],
       "sourceType": [
@@ -9215,7 +9231,10 @@
       ],
       "questRewards": [],
       "drops": [],
-      "v0195": "Stamina 63 -> 100, damage reduction 4.6 % -> 5 %"
+      "v0195": "Stamina 63 -> 100, damage reduction 4.6 % -> 5 %",
+      "refineStats": [
+        "Max Health"
+      ]
     },
     {
       "name": "Ghost Attendant Outfit",

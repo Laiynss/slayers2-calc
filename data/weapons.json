@@ -1808,9 +1808,9 @@
       "additionalDamageFactor": 1.148,
       "attackSpeedFactor": null,
       "skillDamageFactor": null,
-      "blockPoints": 8.3,
+      "blockPoints": 9.0,
       "otherStats": {
-        "blockRegen": 2.36,
+        "blockRegen": 2.96,
         "maxStamina": 5
       },
       "passives": [
@@ -1887,7 +1887,7 @@
         "notes": "The guides' \"+7: 3.75 / +8: 4.5 / +9: 5.5 / +10: 100 damage\" list is actually the refine success chances (5.5% at +9). The allthings Hagane Serpent Katana table (+10 = +12.48 flat, x1.55) does not match the in-game panel."
       },
       "conditions": [],
-      "notes": "PGG lists block regen as 2.38x.",
+      "notes": "PGG lists block regen as 2.38x. Block from the code (ActiveToolStats, capture 2026-10-15): Block Points 9.0, Block Regen +1.96 (were 0.7 / 0.6 lower).",
       "sources": [
         {
           "url": "https://techwiser.com/slayers-2-items-accessories-weapons/",
@@ -1912,6 +1912,12 @@
           "sourceType": "official",
           "date": "2026-10-02",
           "key": "official_v0195"
+        },
+        {
+          "url": null,
+          "sourceType": "game data (decompiled client modules, capture 2026-10-15)",
+          "date": "2026-10-15",
+          "key": "game_dump_1015"
         }
       ],
       "sourceType": [
@@ -1967,9 +1973,9 @@
       "additionalDamageFactor": 1.148,
       "attackSpeedFactor": null,
       "skillDamageFactor": null,
-      "blockPoints": 8.1,
+      "blockPoints": 8.8,
       "otherStats": {
-        "blockRegen": 2.33,
+        "blockRegen": 2.93,
         "maxStamina": 5
       },
       "passives": [
@@ -2046,7 +2052,7 @@
         "notes": "The guides' \"+7: 3.75 / +8: 4.5 / +9: 5.5 / +10: 100 damage\" list is actually the refine success chances (5.5% at +9). The allthings Hagane Serpent Katana table (+10 = +12.48 flat, x1.55) does not match the in-game panel."
       },
       "conditions": [],
-      "notes": null,
+      "notes": "Block from the code (ActiveToolStats, capture 2026-10-15): Block Points 8.8, Block Regen +1.93 (were 0.7 / 0.6 lower).",
       "sources": [
         {
           "url": "https://techwiser.com/slayers-2-items-accessories-weapons/",
@@ -2065,6 +2071,12 @@
           "sourceType": "official",
           "date": "2026-10-02",
           "key": "official_v0195"
+        },
+        {
+          "url": null,
+          "sourceType": "game data (decompiled client modules, capture 2026-10-15)",
+          "date": "2026-10-15",
+          "key": "game_dump_1015"
         }
       ],
       "sourceType": [
@@ -2120,9 +2132,9 @@
       "additionalDamageFactor": 1.148,
       "attackSpeedFactor": null,
       "skillDamageFactor": null,
-      "blockPoints": 8.45,
+      "blockPoints": 9.15,
       "otherStats": {
-        "blockRegen": 2.38,
+        "blockRegen": 2.98,
         "maxStamina": 5
       },
       "passives": [
@@ -2199,7 +2211,7 @@
         "notes": "The guides' \"+7: 3.75 / +8: 4.5 / +9: 5.5 / +10: 100 damage\" list is actually the refine success chances (5.5% at +9). The allthings Hagane Serpent Katana table (+10 = +12.48 flat, x1.55) does not match the in-game panel."
       },
       "conditions": [],
-      "notes": null,
+      "notes": "Block from the code (ActiveToolStats, capture 2026-10-15): Block Points 9.15, Block Regen +1.98 (were 0.7 / 0.6 lower).",
       "sources": [
         {
           "url": "https://techwiser.com/slayers-2-items-accessories-weapons/",
@@ -2218,6 +2230,12 @@
           "sourceType": "official",
           "date": "2026-10-02",
           "key": "official_v0195"
+        },
+        {
+          "url": null,
+          "sourceType": "game data (decompiled client modules, capture 2026-10-15)",
+          "date": "2026-10-15",
+          "key": "game_dump_1015"
         }
       ],
       "sourceType": [
@@ -2277,9 +2295,9 @@
       "additionalDamageFactor": 1.148,
       "attackSpeedFactor": null,
       "skillDamageFactor": null,
-      "blockPoints": 7.25,
+      "blockPoints": 7.95,
       "otherStats": {
-        "blockRegen": 2.2,
+        "blockRegen": 2.8,
         "maxStamina": 5,
         "sunImmunity": true
       },
@@ -2357,7 +2375,7 @@
         "notes": "The guides' \"+7: 3.75 / +8: 4.5 / +9: 5.5 / +10: 100 damage\" list is actually the refine success chances (5.5% at +9). The allthings Hagane Serpent Katana table (+10 = +12.48 flat, x1.55) does not match the in-game panel."
       },
       "conditions": [],
-      "notes": null,
+      "notes": "Block from the code (ActiveToolStats, capture 2026-10-15): Block Points 7.95, Block Regen +1.8 (were 0.7 / 0.6 lower).",
       "sources": [
         {
           "url": "https://techwiser.com/slayers-2-items-accessories-weapons/",
@@ -2376,6 +2394,12 @@
           "sourceType": "official",
           "date": "2026-10-02",
           "key": "official_v0195"
+        },
+        {
+          "url": null,
+          "sourceType": "game data (decompiled client modules, capture 2026-10-15)",
+          "date": "2026-10-15",
+          "key": "game_dump_1015"
         }
       ],
       "sourceType": [

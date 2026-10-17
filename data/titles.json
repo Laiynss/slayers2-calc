@@ -1,7 +1,7 @@
 {
   "generated": "2026-09-26",
   "currentPatch": "V0.182",
-  "count": 51,
+  "count": 53,
   "data": [
     {
       "name": "Annihilator",
@@ -212,7 +212,7 @@
         "maxHealth": 12
       },
       "passiveAlwaysOn": {
-        "maxHealth": 13
+        "maxHealth": 11
       },
       "requirement": "Slay 15,000 enemies",
       "conditions": [],
@@ -235,6 +235,12 @@
           "sourceType": "game data (decompiled client modules, user export)",
           "date": "2026-09-28",
           "key": "game_dump"
+        },
+        {
+          "url": null,
+          "sourceType": "game data (decompiled client modules, capture 2026-10-15)",
+          "date": "2026-10-15",
+          "key": "game_dump_1015"
         }
       ],
       "sourceType": [
@@ -252,7 +258,8 @@
         "rarity": "Legendary"
       },
       "obtainRaw": null,
-      "obtain": "Title unlocked: Defeat 15,000 enemies"
+      "obtain": "Title unlocked: Defeat 15,000 enemies",
+      "codeValues": "Buffs and collection checked against CAM/Global/Titles/DefaultConfigs (capture 2026-10-15). The in-game tooltip rounds 2.5 % / 3.5 % to 2 % / 3 %."
     },
     {
       "name": "Blooded",
@@ -262,7 +269,7 @@
         "additionalDamageFactor": 1.009
       },
       "passiveAlwaysOn": {
-        "maxHealth": 5
+        "maxHealth": 4
       },
       "requirement": "Slay 500 enemies",
       "conditions": [],
@@ -285,6 +292,12 @@
           "sourceType": "game data (decompiled client modules, user export)",
           "date": "2026-09-28",
           "key": "game_dump"
+        },
+        {
+          "url": null,
+          "sourceType": "game data (decompiled client modules, capture 2026-10-15)",
+          "date": "2026-10-15",
+          "key": "game_dump_1015"
         }
       ],
       "sourceType": [
@@ -302,7 +315,8 @@
         "rarity": "Common"
       },
       "obtainRaw": null,
-      "obtain": "Title unlocked: Defeat 500 enemies"
+      "obtain": "Title unlocked: Defeat 500 enemies",
+      "codeValues": "Buffs and collection checked against CAM/Global/Titles/DefaultConfigs (capture 2026-10-15). The in-game tooltip rounds 2.5 % / 3.5 % to 2 % / 3 %."
     },
     {
       "name": "Monster Hunter",
@@ -312,7 +326,7 @@
         "additionalDamageFactor": 1.012
       },
       "passiveAlwaysOn": {
-        "maxHealth": 10
+        "maxHealth": 8
       },
       "requirement": "Defeat 100 bosses",
       "conditions": [],
@@ -335,6 +349,12 @@
           "sourceType": "game data (decompiled client modules, user export)",
           "date": "2026-09-28",
           "key": "game_dump"
+        },
+        {
+          "url": null,
+          "sourceType": "game data (decompiled client modules, capture 2026-10-15)",
+          "date": "2026-10-15",
+          "key": "game_dump_1015"
         }
       ],
       "sourceType": [
@@ -352,7 +372,8 @@
         "rarity": "Epic"
       },
       "obtainRaw": null,
-      "obtain": "Title unlocked: Defeat 100 bosses"
+      "obtain": "Title unlocked: Defeat 100 bosses",
+      "codeValues": "Buffs and collection checked against CAM/Global/Titles/DefaultConfigs (capture 2026-10-15). The in-game tooltip rounds 2.5 % / 3.5 % to 2 % / 3 %."
     },
     {
       "name": "Nemesis",
@@ -363,7 +384,7 @@
         "maxHealth": 12
       },
       "passiveAlwaysOn": {
-        "maxHealth": 13
+        "maxHealth": 11
       },
       "requirement": "Defeat 500 bosses",
       "conditions": [],
@@ -386,6 +407,12 @@
           "sourceType": "game data (decompiled client modules, user export)",
           "date": "2026-09-28",
           "key": "game_dump"
+        },
+        {
+          "url": null,
+          "sourceType": "game data (decompiled client modules, capture 2026-10-15)",
+          "date": "2026-10-15",
+          "key": "game_dump_1015"
         }
       ],
       "sourceType": [
@@ -403,7 +430,8 @@
         "rarity": "Legendary"
       },
       "obtainRaw": null,
-      "obtain": "Title unlocked: Defeat 500 bosses"
+      "obtain": "Title unlocked: Defeat 500 bosses",
+      "codeValues": "Buffs and collection checked against CAM/Global/Titles/DefaultConfigs (capture 2026-10-15). The in-game tooltip rounds 2.5 % / 3.5 % to 2 % / 3 %."
     },
     {
       "name": "Demon",
@@ -509,7 +537,7 @@
         "maxHealth": 10
       },
       "passiveAlwaysOn": {
-        "maxHealth": 5
+        "maxHealth": 4
       },
       "requirement": "Die 50 times",
       "conditions": [],
@@ -538,6 +566,12 @@
           "sourceType": "game data (decompiled client modules, user export)",
           "date": "2026-09-28",
           "key": "game_dump"
+        },
+        {
+          "url": null,
+          "sourceType": "game data (decompiled client modules, capture 2026-10-15)",
+          "date": "2026-10-15",
+          "key": "game_dump_1015"
         }
       ],
       "sourceType": [
@@ -555,7 +589,8 @@
         "rarity": "Common"
       },
       "obtainRaw": null,
-      "obtain": "Title unlocked: Die 50 times"
+      "obtain": "Title unlocked: Die 50 times",
+      "codeValues": "Buffs and collection checked against CAM/Global/Titles/DefaultConfigs (capture 2026-10-15). The in-game tooltip rounds 2.5 % / 3.5 % to 2 % / 3 %."
     },
     {
       "name": "Challenger",
@@ -565,7 +600,7 @@
         "maxHealth": 10
       },
       "passiveAlwaysOn": {
-        "maxHealth": 5
+        "maxHealth": 4
       },
       "requirement": "Defeat 10 bosses",
       "conditions": [],
@@ -594,6 +629,12 @@
           "sourceType": "game data (decompiled client modules, user export)",
           "date": "2026-09-28",
           "key": "game_dump"
+        },
+        {
+          "url": null,
+          "sourceType": "game data (decompiled client modules, capture 2026-10-15)",
+          "date": "2026-10-15",
+          "key": "game_dump_1015"
         }
       ],
       "sourceType": [
@@ -611,7 +652,8 @@
         "rarity": "Common"
       },
       "obtainRaw": null,
-      "obtain": "Title unlocked: Defeat 10 bosses"
+      "obtain": "Title unlocked: Defeat 10 bosses",
+      "codeValues": "Buffs and collection checked against CAM/Global/Titles/DefaultConfigs (capture 2026-10-15). The in-game tooltip rounds 2.5 % / 3.5 % to 2 % / 3 %."
     },
     {
       "name": "Scarred",
@@ -621,7 +663,7 @@
         "damageReduction": 0.5
       },
       "passiveAlwaysOn": {
-        "maxHealth": 7
+        "maxHealth": 6
       },
       "requirement": "Die 250 times",
       "conditions": [],
@@ -650,6 +692,12 @@
           "sourceType": "game data (decompiled client modules, user export)",
           "date": "2026-09-28",
           "key": "game_dump"
+        },
+        {
+          "url": null,
+          "sourceType": "game data (decompiled client modules, capture 2026-10-15)",
+          "date": "2026-10-15",
+          "key": "game_dump_1015"
         }
       ],
       "sourceType": [
@@ -667,17 +715,18 @@
         "rarity": "Rare"
       },
       "obtainRaw": null,
-      "obtain": "Title unlocked: Die 250 times"
+      "obtain": "Title unlocked: Die 250 times",
+      "codeValues": "Buffs and collection checked against CAM/Global/Titles/DefaultConfigs (capture 2026-10-15). The in-game tooltip rounds 2.5 % / 3.5 % to 2 % / 3 %."
     },
     {
       "name": "Relentless",
       "faction": "both",
       "slot": "title",
       "buffWhileEquipped": {
-        "damageReductionFactor": 1.02
+        "damageReductionFactor": 1.025
       },
       "passiveAlwaysOn": {
-        "maxHealth": 13
+        "maxHealth": 11
       },
       "requirement": "Die 1,000 times",
       "conditions": [],
@@ -706,6 +755,12 @@
           "sourceType": "game data (decompiled client modules, user export)",
           "date": "2026-09-28",
           "key": "game_dump"
+        },
+        {
+          "url": null,
+          "sourceType": "game data (decompiled client modules, capture 2026-10-15)",
+          "date": "2026-10-15",
+          "key": "game_dump_1015"
         }
       ],
       "sourceType": [
@@ -723,7 +778,8 @@
         "rarity": "Legendary"
       },
       "obtainRaw": null,
-      "obtain": "Title unlocked: Die 1,000 times"
+      "obtain": "Title unlocked: Die 1,000 times",
+      "codeValues": "Buffs and collection checked against CAM/Global/Titles/DefaultConfigs (capture 2026-10-15). The in-game tooltip rounds 2.5 % / 3.5 % to 2 % / 3 %."
     },
     {
       "name": "Prospector",
@@ -789,7 +845,7 @@
         "blockRegen": 1.06
       },
       "passiveAlwaysOn": {
-        "maxHealth": 5
+        "maxHealth": 4
       },
       "requirement": "Open 10 sealed chests",
       "conditions": [],
@@ -818,6 +874,12 @@
           "sourceType": "game data (decompiled client modules, user export)",
           "date": "2026-09-28",
           "key": "game_dump"
+        },
+        {
+          "url": null,
+          "sourceType": "game data (decompiled client modules, capture 2026-10-15)",
+          "date": "2026-10-15",
+          "key": "game_dump_1015"
         }
       ],
       "sourceType": [
@@ -835,7 +897,8 @@
         "rarity": "Common"
       },
       "obtainRaw": null,
-      "obtain": "Title unlocked: Open 10 sealed chests"
+      "obtain": "Title unlocked: Open 10 sealed chests",
+      "codeValues": "Buffs and collection checked against CAM/Global/Titles/DefaultConfigs (capture 2026-10-15). The in-game tooltip rounds 2.5 % / 3.5 % to 2 % / 3 %."
     },
     {
       "name": "Warden",
@@ -845,7 +908,7 @@
         "blockRegen": 1.1
       },
       "passiveAlwaysOn": {
-        "maxHealth": 7
+        "maxHealth": 6
       },
       "requirement": "Open 50 sealed chests",
       "conditions": [],
@@ -874,6 +937,12 @@
           "sourceType": "game data (decompiled client modules, user export)",
           "date": "2026-09-28",
           "key": "game_dump"
+        },
+        {
+          "url": null,
+          "sourceType": "game data (decompiled client modules, capture 2026-10-15)",
+          "date": "2026-10-15",
+          "key": "game_dump_1015"
         }
       ],
       "sourceType": [
@@ -891,17 +960,18 @@
         "rarity": "Rare"
       },
       "obtainRaw": null,
-      "obtain": "Title unlocked: Open 50 sealed chests"
+      "obtain": "Title unlocked: Open 50 sealed chests",
+      "codeValues": "Buffs and collection checked against CAM/Global/Titles/DefaultConfigs (capture 2026-10-15). The in-game tooltip rounds 2.5 % / 3.5 % to 2 % / 3 %."
     },
     {
       "name": "Calamity's End",
       "faction": "both",
       "slot": "title",
       "buffWhileEquipped": {
-        "damageReductionFactor": 1.02
+        "damageReductionFactor": 1.025
       },
       "passiveAlwaysOn": {
-        "maxHealth": 13
+        "maxHealth": 11
       },
       "requirement": "Open 200 sealed chests",
       "conditions": [],
@@ -930,6 +1000,12 @@
           "sourceType": "game data (decompiled client modules, user export)",
           "date": "2026-09-28",
           "key": "game_dump"
+        },
+        {
+          "url": null,
+          "sourceType": "game data (decompiled client modules, capture 2026-10-15)",
+          "date": "2026-10-15",
+          "key": "game_dump_1015"
         }
       ],
       "sourceType": [
@@ -947,7 +1023,8 @@
         "rarity": "Legendary"
       },
       "obtainRaw": null,
-      "obtain": "Title unlocked: Open 200 sealed chests"
+      "obtain": "Title unlocked: Open 200 sealed chests",
+      "codeValues": "Buffs and collection checked against CAM/Global/Titles/DefaultConfigs (capture 2026-10-15). The in-game tooltip rounds 2.5 % / 3.5 % to 2 % / 3 %."
     },
     {
       "name": "Vaultbreaker",
@@ -1125,7 +1202,7 @@
         "fishingLuckFactor": 1.05
       },
       "passiveAlwaysOn": {
-        "maxHealth": 10
+        "maxHealth": 8
       },
       "requirement": "Catch 100 legendary fish",
       "conditions": [],
@@ -1154,6 +1231,12 @@
           "sourceType": "game data (decompiled client modules, user export)",
           "date": "2026-09-28",
           "key": "game_dump"
+        },
+        {
+          "url": null,
+          "sourceType": "game data (decompiled client modules, capture 2026-10-15)",
+          "date": "2026-10-15",
+          "key": "game_dump_1015"
         }
       ],
       "sourceType": [
@@ -1171,7 +1254,8 @@
         "rarity": "Epic"
       },
       "obtainRaw": null,
-      "obtain": "Title unlocked: Catch 100 legendary fish"
+      "obtain": "Title unlocked: Catch 100 legendary fish",
+      "codeValues": "Buffs and collection checked against CAM/Global/Titles/DefaultConfigs (capture 2026-10-15). The in-game tooltip rounds 2.5 % / 3.5 % to 2 % / 3 %."
     },
     {
       "name": "Salvager",
@@ -1293,7 +1377,7 @@
         "maxHealth": 10
       },
       "passiveAlwaysOn": {
-        "maxHealth": 5
+        "maxHealth": 4
       },
       "requirement": "Complete 10 Ouwigahara runs",
       "conditions": [],
@@ -1322,6 +1406,12 @@
           "sourceType": "game data (decompiled client modules, user export)",
           "date": "2026-09-28",
           "key": "game_dump"
+        },
+        {
+          "url": null,
+          "sourceType": "game data (decompiled client modules, capture 2026-10-15)",
+          "date": "2026-10-15",
+          "key": "game_dump_1015"
         }
       ],
       "sourceType": [
@@ -1339,7 +1429,8 @@
         "rarity": "Common"
       },
       "obtainRaw": null,
-      "obtain": "Title unlocked: Complete 10 Ouwigahara runs"
+      "obtain": "Title unlocked: Complete 10 Ouwigahara runs",
+      "codeValues": "Buffs and collection checked against CAM/Global/Titles/DefaultConfigs (capture 2026-10-15). The in-game tooltip rounds 2.5 % / 3.5 % to 2 % / 3 %."
     },
     {
       "name": "Spire Regular",
@@ -1405,7 +1496,7 @@
         "maxHealth": 20
       },
       "passiveAlwaysOn": {
-        "maxHealth": 10
+        "maxHealth": 8
       },
       "requirement": "Reach floor 50 of Ouwigahara",
       "conditions": [],
@@ -1434,6 +1525,12 @@
           "sourceType": "game data (decompiled client modules, user export)",
           "date": "2026-09-28",
           "key": "game_dump"
+        },
+        {
+          "url": null,
+          "sourceType": "game data (decompiled client modules, capture 2026-10-15)",
+          "date": "2026-10-15",
+          "key": "game_dump_1015"
         }
       ],
       "sourceType": [
@@ -1451,7 +1548,8 @@
         "rarity": "Epic"
       },
       "obtainRaw": null,
-      "obtain": "Title unlocked: Reach floor 50 of Ouwigahara"
+      "obtain": "Title unlocked: Reach floor 50 of Ouwigahara",
+      "codeValues": "Buffs and collection checked against CAM/Global/Titles/DefaultConfigs (capture 2026-10-15). The in-game tooltip rounds 2.5 % / 3.5 % to 2 % / 3 %."
     },
     {
       "name": "Endless",
@@ -1515,10 +1613,10 @@
       "slot": "title",
       "buffWhileEquipped": {
         "maxHealth": 40,
-        "damageReductionFactor": 1.03
+        "damageReductionFactor": 1.035
       },
       "passiveAlwaysOn": {
-        "maxHealth": 15
+        "maxHealth": 13
       },
       "requirement": "Mythic. Stand at the very top of Ouwigahara (around floor 100), reported to need a second run with Stairwalker equipped",
       "conditions": [],
@@ -1541,6 +1639,12 @@
           "sourceType": "game data (decompiled client modules, user export)",
           "date": "2026-09-28",
           "key": "game_dump"
+        },
+        {
+          "url": null,
+          "sourceType": "game data (decompiled client modules, capture 2026-10-15)",
+          "date": "2026-10-15",
+          "key": "game_dump_1015"
         }
       ],
       "sourceType": [
@@ -1558,7 +1662,8 @@
         "rarity": "Mythic"
       },
       "obtainRaw": null,
-      "obtain": "Title unlocked: Mythic. Stand at the very top of Ouwigahara (around floor 100), reported to need a second run with Stairwalker equipped"
+      "obtain": "Title unlocked: Mythic. Stand at the very top of Ouwigahara (around floor 100), reported to need a second run with Stairwalker equipped",
+      "codeValues": "Buffs and collection checked against CAM/Global/Titles/DefaultConfigs (capture 2026-10-15). The in-game tooltip rounds 2.5 % / 3.5 % to 2 % / 3 %."
     },
     {
       "name": "Stairwalker",
@@ -2776,6 +2881,95 @@
       },
       "obtainRaw": null,
       "obtain": "Title unlocked: Own every Firstlight and Nightfall piece except the Lost Shotgun"
+    },
+    {
+      "name": "Sky Warden",
+      "faction": "both",
+      "slot": "title",
+      "buffWhileEquipped": {
+        "maxHealth": 40,
+        "damageReductionFactor": 1.035
+      },
+      "passiveAlwaysOn": {
+        "maxHealth": 10
+      },
+      "requirement": "Mythic. Stand at the top of Ouwigahara 10 times (counter tower_summits >= 10).",
+      "conditions": [],
+      "notes": "In the code (CAM/Global/Titles/DefaultConfigs, capture 2026-10-15), not confirmed in game: absent from the older dump and from guides. Excluded from the optimizers unless code-only items are allowed.",
+      "sources": [
+        {
+          "url": null,
+          "sourceType": "game data (decompiled client modules, capture 2026-10-15)",
+          "date": "2026-10-15",
+          "key": "game_dump_1015"
+        }
+      ],
+      "sourceType": [
+        "game data"
+      ],
+      "date": "2026-10-15",
+      "patch": "V0.25 (capture 2026-10-15)",
+      "confidence": "low",
+      "category": "ouwigahara",
+      "sourceNote": "Code only",
+      "gameTitle": {
+        "module": "CAM/Global/Titles/DefaultConfigs",
+        "disabled": false,
+        "rarity": "Mythic"
+      },
+      "obtainRaw": null,
+      "obtain": "Title (code only, not confirmed in game): Mythic. Stand at the top of Ouwigahara 10 times (counter tower_summits >= 10).",
+      "codeOnly": true
+    },
+    {
+      "name": "Living Legend",
+      "faction": "both",
+      "slot": "title",
+      "buffWhileEquipped": {
+        "maxHealth": 40,
+        "damageReductionFactor": 1.035
+      },
+      "passiveAlwaysOn": {
+        "maxHealth": 10
+      },
+      "requirement": "Mythic. Reach the level cap (counter level >= 225).",
+      "conditions": [],
+      "notes": "In the code (CAM/Global/Titles/DefaultConfigs, capture 2026-10-15), not confirmed in game: absent from the older dump and from guides. Excluded from the optimizers unless code-only items are allowed.",
+      "sources": [
+        {
+          "url": null,
+          "sourceType": "game data (decompiled client modules, capture 2026-10-15)",
+          "date": "2026-10-15",
+          "key": "game_dump_1015"
+        }
+      ],
+      "sourceType": [
+        "game data"
+      ],
+      "date": "2026-10-15",
+      "patch": "V0.25 (capture 2026-10-15)",
+      "confidence": "low",
+      "category": "progression",
+      "sourceNote": "Code only",
+      "gameTitle": {
+        "module": "CAM/Global/Titles/DefaultConfigs",
+        "disabled": false,
+        "rarity": "Mythic"
+      },
+      "obtainRaw": null,
+      "obtain": "Title (code only, not confirmed in game): Mythic. Reach the level cap (counter level >= 225).",
+      "codeOnly": true
     }
-  ]
+  ],
+  "codeCollection": {
+    "maxHealthAllTitles": 519,
+    "maxHealthCodeOnly": 20,
+    "titleCount": 112,
+    "codeOnlyTitles": [
+      "Sky Warden",
+      "Living Legend"
+    ],
+    "source": "Sum of every title's collection Max Health in CAM/Global/Titles/DefaultConfigs (capture 2026-10-15): 112 titles, none disabled. Without the two code-only titles (Sky Warden, Living Legend: +10 each): 499.",
+    "note": "The site lists only part of the titles. 'Every title unlocked' uses this code total for Max Health instead of summing the listed titles."
+  }
 }

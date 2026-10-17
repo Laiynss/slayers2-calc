@@ -407,7 +407,23 @@
           "date": "2026-09-28",
           "key": "game_dump"
         }
-      ]
+      ],
+      "lowHpDamageReductionFactor": {
+        "below": 0.25,
+        "add": 0.1,
+        "source": "CAM/Clans/Supreme Kamado passive 'Damage Reduction Factor' (capture 2026-10-15). The trigger runs on the server; the server adds it to the stat pool (ValueFolder solver)."
+      },
+      "inCombatRegen": {
+        "skill": "Regen Adrenal",
+        "healthRegen": 0.14,
+        "durationSec": 7,
+        "cooldownSec": 45,
+        "races": [
+          "demon",
+          "hybrid"
+        ],
+        "source": "CAM/Clans/Supreme Kamado skill Regen Adrenal: demon only, +14 % Health Regen Speed for 7 s and health keeps regenerating in combat for that window; cooldown 45 s (PvP 4.9 s / 60 s)."
+      }
     },
     {
       "name": "Soyama",
