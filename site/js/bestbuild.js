@@ -248,4 +248,3 @@
   window.PS2Best = { GOALS, run, statTotals, refineCost, runStat };
   window.PS2BestFactory = initBestBuild;
 })();
-
