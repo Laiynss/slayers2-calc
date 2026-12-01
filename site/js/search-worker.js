@@ -49,3 +49,4 @@
   window.addEventListener('pagehide', () => [...jobs.keys()].forEach(cancel));
   window.PS2Search = { run, cancel, get active() { return [...jobs.keys()]; } };
 })();
+
